@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avoriaz, semaine ski</title>
+<meta name="description" content="Météo du jour, plan, carnet et groupe pour une semaine de ski à Avoriaz.">
+<meta name="theme-color" content="#2b78d4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Avoriaz β">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1722);--ink:light-dark(#121821,#e9eff7);--mute:light-dark(#566273,#9db0c6);--line:light-dark(#dde3ea,#2a3a4e);--sky:light-dark(#2b78d4,#0b1626);--sky2:light-dark(#8cc1f2,#1d3758);--tab:light-dark(#2b78d4,#86bbff);--red:light-dark(#d92f28,#ff5b50);--wood:light-dark(#7a4527,#b77a4e);--warm:light-dark(#f6f1ea,#162130);--m1:light-dark(#b9d6f4,#1f3049);--m2:light-dark(#ddecfa,#344c6b);--m3:light-dark(#ffffff,#dbe5f0);--m3s:light-dark(#cbdef3,#9cb1c9)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,6vw,44px);font-weight:700}
+.pad{padding:24px max(16px,env(safe-area-inset-left)) 28px max(16px,env(safe-area-inset-right))}
+.in{max-width:1000px;margin-inline:auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:8px 16px;cursor:pointer;font-weight:600}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+.wa{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:10px;background:#128c7e;color:#fff;font-weight:600;text-decoration:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.lead{color:var(--mute);margin:6px 0 18px}.fine{font-size:13px;color:var(--mute)}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--sky);color:#fff;padding-top:max(10px,env(safe-area-inset-top))}
+.bar .r1{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 max(16px,env(safe-area-inset-left))}
+.bar h1{font-size:34px;font-weight:700}
+.bar .r1 span{font-size:14px;font-weight:500}
+#days{display:flex;gap:8px;padding:10px max(16px,env(safe-area-inset-left)) 12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#days::-webkit-scrollbar{display:none}
+#days button{flex:none;scroll-snap-align:start;display:grid;justify-items:start;min-width:84px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff;text-align:left;line-height:1.2;padding:7px 11px}
+#days b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
+#days span,#days em{font-size:13px;font-weight:500;font-style:normal}
+#days i{font-style:normal;font-size:13px}
+#days button[aria-pressed=true]{background:#fff;color:#10243d;border-color:#fff}
+.bar .r1r{display:flex;align-items:center;gap:8px}.bar .r1r span{white-space:nowrap}
+#cloudChip{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:3px 9px;border-radius:17px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;font-size:13px;line-height:1}
+#cloudChip i{width:9px;height:9px;border-radius:50%;background:#c9d3df;flex:none}
+#cloudChip[data-st=online] i{background:#46d17c}
+#cloudChip[data-st=connecting] i,#cloudChip[data-st=degraded] i{background:#f6b93b}
+#cloudChip[data-st=error] i{background:#ff6b5e}
+#cloudChip[data-st=offline] i{background:#8fa1b6}
+@media(max-width:384px){.bar .r1r span{display:none}}
+</style>
+<div class="r1"><h1>Avoriaz</h1><div class="r1r"><span>27 déc. → 1er janv.</span><button type="button" id="cloudChip" hidden><i aria-hidden="true"></i><b></b></button></div></div>
+<nav id="days" aria-label="Jours du séjour"></nav>
+</header>
+
+<main>
+
+<section class="view" id="v-meteo">
+<style>
+.hero{background:linear-gradient(var(--sky),var(--sky2))}
+.mtn{position:relative;height:clamp(250px,42vh,420px)}
+.mtn svg,.mtn canvas{position:absolute;inset:0;width:100%;height:100%}
+.mtn canvas{pointer-events:none}
+.tag{animation:pop .7s ease-out both}.tag.su{animation-delay:.18s}
+@keyframes pop{from{opacity:0;translate:0 12px}}
+.tag{position:absolute;text-align:center;color:var(--ink);background:var(--bg);border-radius:12px;padding:6px 12px 8px;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap}
+.tag::after{content:"";position:absolute;bottom:-6px;width:13px;height:13px;background:var(--bg);transform:translateX(-50%) rotate(45deg)}
+.tag.st{transform:translate(-35%,calc(-100% - 16px))}.tag.st::after{left:35%}
+.tag.su{transform:translate(-62%,calc(-100% - 16px))}.tag.su::after{left:62%}
+.tag em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--mute)}
+.tag .big{font-size:30px;font-weight:700}
+.tag small{display:block;font-size:13px;color:var(--mute)}
+#isoL{position:absolute;right:16px;transform:translateY(-120%);font-size:13px;font-weight:600;color:#fff;background:var(--red);padding:2px 10px;border-radius:6px}
+#install{margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--warm)}
+#install p{margin:4px 0 0}
+.brief{display:grid;gap:24px}
+@media(min-width:820px){.brief{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+#vDay{color:var(--mute);font-weight:600;margin:0 0 6px}
+#vTitle{font-size:clamp(34px,7vw,48px);font-weight:700}
+#flags{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+#flags li{padding:10px 14px 10px 34px;border-radius:10px;background:var(--warm);position:relative}
+#flags li::before{content:"";position:absolute;left:13px;top:17px;width:11px;height:11px;border-radius:50%;background:var(--tab)}
+#flags li.l1::before{background:#e8a317}#flags li.l2::before{background:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs .big{font-size:clamp(30px,8vw,40px);font-weight:700;display:block}
+.figs span{display:block;color:var(--mute);font-size:14px}
+#wxState{margin:12px 0 0;font-size:14px;color:var(--mute)}
+#wxErr{font-weight:600;color:var(--red);margin:8px 0 0}#wxErr:empty{display:none}
+#vTitle,#vDay{scroll-margin-top:140px}
+#hymn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--warm);margin:0 0 18px}
+#hymnBtn{width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--red);border-color:var(--red);color:#fff}
+#hymnBtn svg{width:22px;height:22px;fill:currentColor}
+#hymnTxt{cursor:pointer}#hymnTxt b{display:block;font-size:15px}#hymnTxt span{display:block;font-size:14px;color:var(--mute)}
+.hbar{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.hbar i{display:block;height:100%;width:0;background:var(--red)}
+#hymnTime{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+</style>
+<div class="hero">
+  <div class="mtn" aria-label="Profil de la montagne avec les températures du jour">
+    <canvas id="fxB" aria-hidden="true"></canvas>
+    <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="var(--m1)" d="M0 420V175L90 128 200 166 300 98 420 146 520 88 610 126 700 80 820 116 920 70 1000 104V420Z"/>
+      <path fill="var(--m2)" d="M0 420V258L120 200 230 236 340 172 470 214 560 164 640 196 760 136 880 186 1000 160V420Z"/>
+      <path fill="var(--m3)" d="M0 420V336C60 316 120 290 180 274L360 266C420 255 470 218 540 196L640 162 690 151 735 170C800 204 880 254 1000 306V420Z"/>
+      <path fill="var(--m3s)" d="M690 151 735 170C800 204 880 254 1000 306V420H780C760 330 730 230 690 151Z"/>
+      <g fill="var(--wood)"><path d="M226 268V254l9-8 9 8v14z"/><path d="M248 268V246l11-10 11 10v22z"/><path d="M274 268V256l8-7 8 7v12z"/><path d="M294 268V250l10-9 10 9v18z"/></g>
+      <line id="isoLine" x1="0" x2="1000" y1="300" y2="300" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="10 8" vector-effect="non-scaling-stroke" visibility="hidden"/>
+    </svg>
+    <canvas id="fxF" aria-hidden="true"></canvas>
+    <div class="tag st" style="left:27%;top:63.1%"><em>Station · 1 800 m</em><span class="big" id="stT">—</span><small id="stS">en attente</small></div>
+    <div class="tag su" style="left:69%;top:35.9%"><em>Hauts-Forts · 2 466 m</em><span class="big" id="suT">—</span><small id="suS">en attente</small></div>
+    <span id="isoL" hidden></span>
+  </div>
+</div>
+<div class="pad"><div class="in">
+  <div id="hymn">
+    <button type="button" id="hymnBtn" aria-label="Écouter l'hymne de la semaine"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="hymnIco" d="M8 5v14l11-7z"/></svg></button>
+    <div id="hymnTxt"><b>Hymne de la semaine</b><span>Encore un hiver ensemble</span><div class="hbar"><i id="hymnBar"></i></div></div>
+    <span id="hymnTime">5:14</span>
+    <audio id="hymnAud" preload="none" src="hymne.mp3"></audio>
+  </div>
+  <div id="install" hidden>
+    <b>Installer l'appli sur ce téléphone</b>
+    <p id="instTxt"></p>
+    <div class="acts"><button type="button" class="go" id="instBtn" hidden>Installer</button><button type="button" id="instNo">Plus tard</button></div>
+  </div>
+  <div class="brief">
+    <div>
+      <p id="vDay"></p>
+      <h2 id="vTitle">Prévisions en chargement</h2>
+      <p id="vSum" class="lead" style="margin-bottom:0"></p>
+      <ul id="flags"></ul>
+      <div class="acts">
+        <button type="button" class="go" id="shBrief">Partager le briefing</button>
+        <button type="button" id="wxBtn">Actualiser</button>
+      </div>
+      <textarea class="copyBox" id="copyBrief" readonly hidden aria-label="Texte à copier" style="width:100%;margin-top:12px;min-height:140px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px"></textarea>
+      <p id="wxErr" role="status"></p>
+      <p id="wxState"></p>
+    </div>
+    <div>
+      <div class="figs">
+        <div><span>Neige fraîche depuis la veille</span><b class="big" id="fNeige">—</b></div>
+        <div><span>Isotherme 0 °C à midi</span><b class="big" id="fIso">—</b></div>
+        <div><span>Ciel sur les pistes</span><b class="big" id="fCiel">—</b></div>
+        <div><span>Soleil</span><b class="big" id="fSol" style="font-size:clamp(24px,6vw,30px)">—</b></div>
+      </div>
+      <p class="fine">Prévisions <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a>, calculées à partir des modèles des services météo nationaux pour 1 800 m et 2 466 m. Ce sont des estimations : recoupez avec l'affichage de la station le matin même. Le verdict applique vos seuils, réglables dans l'onglet Matin.</p>
+    </div>
+  </div>
+</div></div>
+</section>
+
+<section class="view pad" id="v-plan" hidden>
+<style>
+.fields{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+textarea,input[type=text],input[type=number],select{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-weight:400}
+textarea{min-height:76px;resize:vertical;line-height:1.4}
+::placeholder{color:var(--mute);opacity:.8}
+.copyBox{margin-top:12px;min-height:140px}
+</style>
+<div class="in">
+  <h2>Plan du jour</h2>
+  <p class="lead" id="planDay"></p>
+  <div class="fields">
+    <label class="f">Cours ESF des enfants<textarea id="p-esf" data-c="jours" data-f="esf" placeholder="Ex. 9 h 15 au point de rendez-vous, retour 11 h 45"></textarea></label>
+    <label class="f">Qui skie avec qui<textarea id="p-groupes" data-c="jours" data-f="groupes" placeholder="Ex. groupe rapide le matin, groupe tranquille avec les plus petits"></textarea></label>
+    <label class="f">Secteur visé<textarea id="p-secteur" data-c="jours" data-f="secteur" placeholder="Ex. côté Suisse si grand beau, en forêt si jour blanc"></textarea></label>
+    <label class="f">Rendez-vous de midi<textarea id="p-rdv" data-c="jours" data-f="rdv" placeholder="Ex. 12 h 30 en bas du télésiège"></textarea></label>
+    <label class="f">Déjeuner<textarea id="p-dej" data-c="jours" data-f="dej" placeholder="Ex. restaurant d'altitude réservé pour 17, ou pique-nique"></textarea></label>
+    <label class="f">Après-ski et activités enfants<textarea id="p-apres" data-c="jours" data-f="apres" placeholder="Ex. luge, piscine, goûter"></textarea></label>
+    <label class="f">Dîner et courses<textarea id="p-diner" data-c="jours" data-f="diner" placeholder="Ex. raclette, courses par l'équipe du jour"></textarea></label>
+    <label class="f">Notes<textarea id="p-notes" data-c="jours" data-f="notes" placeholder="Ex. récupérer les forfaits, réserver la location"></textarea></label>
+  </div>
+  <div id="sEvents" hidden></div>
+  <div class="acts"><button type="button" class="go" id="shPlan">Partager le plan au groupe</button><a class="wa" href="https://chat.whatsapp.com/CURsjPDWEjBDhI0NilxEl1" target="_blank" rel="noopener">Ouvrir le groupe WhatsApp</a></div>
+  <textarea class="copyBox" id="copyPlan" readonly hidden aria-label="Texte à copier"></textarea>
+  <p class="fine" id="planSrc">Enregistré sur ce téléphone. Le bouton ouvre le partage du téléphone : choisissez WhatsApp ou Messages.</p>
+</div>
+</section>
+
+<section class="view pad" id="v-pistes" hidden>
+<style>
+.mapimg{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--warm);min-height:180px}
+.mapimg img{display:block;width:100%;height:auto}
+#mapOff{padding:18px;color:var(--mute)}
+.maps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.maps a{display:block;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;min-height:44px}
+.maps a span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+</style>
+<div class="in">
+  <h2>Plan des pistes</h2>
+  <p class="lead">Les plans officiels de la station, affichés depuis avoriaz.com. Touchez le plan pour l'ouvrir en grand et zoomer.</p>
+  <a class="mapimg" href="https://backoffice.avoriaz.com/wp-content/uploads/2024/02/PLAN_PISTE_AVORIAZ_DIGITAL-scaled.jpg"><img id="mapImg" src="https://backoffice.avoriaz.com/wp-content/uploads/2024/02/PLAN_PISTE_AVORIAZ_DIGITAL-scaled.jpg" alt="Plan des pistes du domaine d'Avoriaz" loading="lazy"><p id="mapOff" hidden>Le plan s'affichera dès que le téléphone aura du réseau.</p></a>
+  <ul class="maps">
+    <li><a href="https://backoffice.avoriaz.com/wp-content/uploads/2024/02/Plan-Avoriaz-Portes-du-soleil-V2.pdf">Avoriaz et Portes du Soleil<span>Plan en haute définition (PDF)</span></a></li>
+    <li><a href="https://backoffice.avoriaz.com/wp-content/uploads/2024/02/Les_Portes-du-Soleil-HIVER-2026-2027-BAT4.pdf">Portes du Soleil, hiver 2026-2027<span>Tout le domaine franco-suisse (PDF)</span></a></li>
+    <li><a href="https://explore.avoriaz.com/fr/domaine-skiable">Carte 3D interactive<span>Pour repérer un itinéraire la veille</span></a></li>
+    <li><a href="https://en.portesdusoleil.com/in-winter/slope-and-lift-openings/avoriaz-1800-ski-lifts/">Pistes et remontées ouvertes aujourd'hui<span>État en direct, site des Portes du Soleil</span></a></li>
+  </ul>
+  <p class="fine">Sans réseau, le plan d'Avoriaz reste visible ici s'il a été affiché une fois. Pour les PDF, enregistrez-les sur le téléphone avant de monter : Partager puis « Enregistrer dans Fichiers » sur iPhone, ou Télécharger sur Android.</p>
+</div>
+</section>
+
+<section class="view pad" id="v-carnet" hidden>
+<style>
+#note{display:flex;gap:8px;margin:8px 0 18px}
+#note button{width:52px;font-family:"Barlow Condensed",sans-serif;font-size:22px}
+#note button[aria-pressed=true]{background:var(--tab);border-color:var(--tab);color:#fff}
+#week{display:grid;gap:10px;margin-top:12px}
+.wk{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 12px;align-items:center}
+.wk b{font-weight:600}
+.bar2{height:16px;background:var(--warm);border-radius:8px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--tab);border-radius:8px}
+.wk small{grid-column:2;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cgrid{display:grid;gap:32px}
+@media(min-width:820px){.cgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+</style>
+<div class="in cgrid">
+  <div>
+    <h2>Carnet du soir</h2>
+    <p class="lead" id="carnetDay"></p>
+    <span style="font-weight:600;font-size:15px">Neige du jour, de 1 à 5</span>
+    <div id="note" role="group" aria-label="Note de la neige"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div>
+    <div class="fields" style="grid-template-columns:minmax(0,1fr)">
+      <label class="f">Où on a skié<textarea id="c-ou" data-c="carnet" data-f="ou"></textarea></label>
+      <label class="f">Moment fort<textarea id="c-moment" data-c="carnet" data-f="moment"></textarea></label>
+      <label class="f">Progrès des enfants<textarea id="c-progres" data-c="carnet" data-f="progres" placeholder="Ex. première piste rouge, passage de la 2e étoile"></textarea></label>
+    </div>
+    <p class="fine" id="carnetSrc" hidden></p>
+    <div class="acts"><button type="button" id="shCarnet">Partager le récit du jour</button></div>
+    <textarea class="copyBox" id="copyCarnet" readonly hidden aria-label="Texte à copier"></textarea>
+    <div id="sJournal" hidden></div>
+  </div>
+  <div>
+    <h3 style="font-size:28px">La semaine</h3>
+    <div id="week"></div>
+  </div>
+</div>
+</section>
+
+<section class="view pad" id="v-groupe" hidden>
+<style>
+.cnt{display:flex;flex-wrap:wrap;gap:6px 24px;margin:4px 0 16px;font-weight:500}
+.cnt .big{font-size:40px;font-weight:700}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 8.5em auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.esf{display:flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap;font-weight:500}
+.esf input{width:22px;height:22px;accent-color:var(--tab)}
+.del{font-weight:500}
+#empty{padding:18px;border:1.5px dashed var(--line);border-radius:12px;color:var(--mute)}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .del{justify-self:end}}
+#cloud{margin:12px 0 26px;padding:16px;border-radius:14px;background:var(--warm)}
+#cloud h3{font-size:26px;font-weight:700;margin:18px 0 6px}
+.ctop{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.ctop b{font-family:"Barlow Condensed",sans-serif;font-size:28px}
+#cloud .f{margin-top:10px}
+#cCode{font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.cok{color:var(--ink);font-weight:600}.cerr{color:var(--red);font-weight:600}
+#cMsg:empty,#cMsgMe:empty,#aMsg:empty,#cSignal:empty{display:none}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cmain b{display:block}.cmain span{display:block;font-size:14px;color:var(--mute)}
+.cst{font-weight:600}.cmain .cst.ok{color:#1f8a4c}.cmain .cst.wait{color:#b7791f}
+.cbtn{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.cbtn button{min-height:40px;padding:6px 12px;font-size:15px}
+.cpanel{grid-column:1/-1;padding:12px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
+.cpanel p{margin:0 0 8px}.cchk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}.cchk input{width:22px;height:22px;flex:none;accent-color:var(--tab)}
+.ccode{font:700 clamp(17px,4.6vw,22px)/1.3 ui-monospace,Menlo,monospace;word-break:break-all;padding:10px 12px;border-radius:10px;background:var(--warm)}
+.cdev{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}.cdev small{display:block;color:var(--mute);font-size:13px}
+#cAdmin .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+#localHead{font-size:26px;font-weight:700;margin:0 0 6px}
+#ctoast{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:7;max-width:560px;margin-inline:auto;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media(max-width:520px){.crow{grid-template-columns:minmax(0,1fr)}.cbtn{justify-content:flex-start}}
+</style>
+<div class="in">
+  <h2>Le groupe</h2>
+  <div id="cloud" hidden>
+    <div class="ctop"><b id="cTitle">Séjour partagé</b><span class="fine" id="cState"></span></div>
+    <div id="cJoin" hidden>
+      <p style="margin:6px 0 0">Saisissez le code personnel reçu en message privé. Il relie ce téléphone à votre profil, une seule fois.</p>
+      <p class="fine" id="cIosWarn" hidden>Sur iPhone, saisissez le code dans l’appli installée sur l’écran d’accueil, pas dans Safari : les deux ne partagent pas leurs données.</p>
+      <label class="f">Code d’accès<input type="text" id="cCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx-xxxx-xxxx-xxxx"></label>
+      <div class="acts"><button type="button" class="go" id="cJoinBtn">Activer mon profil</button></div>
+      <p id="cMsg" role="status"></p>
+    </div>
+    <div id="cMe" hidden>
+      <p id="cWho" style="margin:6px 0 0"></p>
+      <p id="cMsgMe" role="status" style="margin:8px 0 0"></p>
+      <div class="acts"><button type="button" id="cPing">Tester la synchronisation</button><button type="button" id="cRefresh">Actualiser</button></div>
+      <p id="cSignal" class="fine" role="status" style="margin:8px 0 0"></p>
+      <h3>Participants</h3>
+      <p class="fine" id="cCount" style="margin:0"></p>
+      <div id="cList"></div>
+      <div id="cAdmin" hidden>
+        <h3>Ajouter un participant</h3>
+        <div class="fields">
+          <label class="f">Prénom<input type="text" id="aName" autocapitalize="words" autocomplete="off"></label>
+          <label class="f">Catégorie<select id="aKind"><option value="adulte">Adulte</option><option value="jeune_adulte">Jeune adulte (majeur)</option><option value="enfant">Enfant (mineur)</option></select></label>
+          <label class="f">Famille<select id="aFam"></select></label>
+          <label class="f" id="aNewFamL" hidden>Nom de la nouvelle famille<input type="text" id="aNewFam" autocapitalize="words" autocomplete="off"></label>
+        </div>
+        <div class="acts"><button type="button" class="go" id="aAdd">Ajouter</button></div>
+        <p id="aMsg" role="status"></p>
+        <p class="fine">Un jeune adulte est majeur : il gère seul son profil et ses appareils. Un enfant est mineur.</p>
+      </div>
+      <details><summary>Appareils reliés à mon profil</summary><div id="cDevices"></div>
+        <div class="acts"><button type="button" id="cLeave">Quitter le séjour sur cet appareil</button></div>
+      </details>
+    </div>
+  </div>
+  <h3 id="localHead" hidden>Liste de ce téléphone</h3>
+  <div class="cnt"><span><b class="big" id="nA">0</b> sur 8 adultes</span><span><b class="big" id="nE">0</b> sur 9 enfants et petits adultes</span><span><b class="big" id="nC">0</b> en cours ESF</span></div>
+  <div id="tribuList"></div>
+  <p id="empty" hidden>Personne pour l'instant. Ajoutez les 17 membres du groupe, avec le niveau de chacun et les enfants inscrits en cours.</p>
+  <div class="acts">
+    <button type="button" id="addA">Ajouter un adulte</button>
+    <button type="button" id="addP">Ajouter un petit adulte</button>
+    <button type="button" id="addE">Ajouter un enfant</button>
+    <button type="button" id="shGroupe">Partager la liste</button>
+    <a class="wa" href="https://chat.whatsapp.com/CURsjPDWEjBDhI0NilxEl1" target="_blank" rel="noopener">Ouvrir le groupe WhatsApp</a>
+  </div>
+  <textarea class="copyBox" id="copyGroupe" readonly hidden aria-label="Texte à copier"></textarea>
+</div>
+</section>
+
+<section class="view pad" id="v-matin" hidden>
+<style>
+.mgrid{display:grid;gap:32px}
+@media(min-width:820px){.mgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#chk{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:2px}
+#chk label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+#chk input{width:24px;height:24px;accent-color:var(--tab);flex:none}
+#chk input:checked+span{color:var(--mute);text-decoration:line-through}
+.sos{display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:14px;background:var(--red);color:#fff;margin:12px 0}
+.sos .big{font-size:52px;font-weight:700;flex:none}
+.links{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.links a{color:var(--ink);font-weight:600}
+.links span{display:block;color:var(--mute);font-size:14px}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:8px}
+#dList{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+#dList li{padding:8px 12px 8px 34px;border-radius:10px;background:var(--warm);position:relative}
+#dList li::before{content:"";position:absolute;left:13px;top:15px;width:11px;height:11px;border-radius:50%;background:var(--mute)}
+#dList li.ok::before{background:#1f8a4c}#dList li.ko::before{background:var(--red)}
+#dList b{display:block;font-size:15px}#dList span{font-size:14px;color:var(--mute)}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.th{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:8px}
+</style>
+<div class="in mgrid">
+  <div>
+    <h2>Avant de partir</h2>
+    <p class="lead" id="chkDay"></p>
+    <ul id="chk"></ul>
+    <div class="acts"><button type="button" id="chkReset">Tout décocher</button></div>
+  </div>
+  <div>
+    <h2>Repères</h2>
+    <div class="sos"><span class="big">112</span><span>Numéro d'urgence européen. Accident sur piste : protéger le blessé (skis plantés en croix au-dessus de lui), puis prévenir les pisteurs ou le personnel d'une remontée.</span></div>
+    <ul class="links">
+      <li><a href="https://en.portesdusoleil.com/in-winter/slope-and-lift-openings/avoriaz-1800-ski-lifts/">Pistes et remontées ouvertes à Avoriaz</a><span>État en direct, site des Portes du Soleil</span></li>
+      <li><a href="https://www.avoriaz.com/en/weather-and-snow-reports/">Météo et enneigement</a><span>Site officiel de la station</span></li>
+      <li><b>Appli Avoriaz Up &amp; Down</b><span>Attente aux télésièges et affluence en temps réel</span></li>
+      <li><b>Bulletin avalanche, massif du Chablais</b><span>Appli Météo-France, rubrique montagne, publié chaque jour à 16 h. Ne concerne que le hors-piste.</span></li>
+    </ul>
+    <details>
+      <summary>Vos seuils pour le verdict météo</summary>
+      <p class="fine">Valeurs de départ à ajuster selon votre expérience et l'âge des enfants.</p>
+      <div class="th">
+        <label class="f">Rafales au sommet, km/h<input type="number" id="th-vent" inputmode="numeric"></label>
+        <label class="f">Ressenti le plus froid, °C<input type="number" id="th-froid" inputmode="numeric"></label>
+        <label class="f">Neige fraîche notable, cm<input type="number" id="th-neige" inputmode="numeric"></label>
+      </div>
+    </details>
+    <details>
+      <summary>Données de l'appli</summary>
+      <p class="fine" id="dataTxt">Plan, carnet, liste du groupe et coches restent sur ce téléphone, séparés de ceux de la version 9. Désinstaller l'appli efface les données de ce téléphone.</p>
+      <p class="fine">Version 10 bêta 5 du 22 décembre. Les mises à jour arrivent à l'ouverture de l'appli.</p>
+      <div id="dataImport"></div>
+      <div class="acts"><button type="button" id="shBackup">Envoyer une sauvegarde</button></div>
+      <textarea class="copyBox" id="copyBackup" readonly hidden aria-label="Sauvegarde"></textarea>
+    </details>
+    <details id="cDiag">
+      <summary>Diagnostic du séjour partagé</summary>
+      <p class="fine">Vérifie la connexion au serveur, la session de ce téléphone et le temps réel. Ne modifie rien.</p>
+      <div class="acts"><button type="button" id="dRun">Lancer le diagnostic</button><button type="button" id="dShare" hidden>Envoyer le résultat</button></div>
+      <ul id="dList"></ul>
+      <textarea class="copyBox" id="copyDiag" readonly hidden aria-label="Diagnostic à copier"></textarea>
+    </details>
+  </div>
+</div>
+</section>
+
+<section class="view pad" id="v-tribu" hidden>
+<style>
+#v-tribu h3.tbh{font-size:26px;font-weight:700;margin:26px 0 8px}
+#v-tribu h3.tbfirst{margin-top:6px}
+#tbNav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:2px 16px 4px}
+#tbNav::-webkit-scrollbar{display:none}
+#tbNav button{flex:none;min-height:40px;padding:6px 13px;border-radius:20px;font-size:15px}
+#tbNav button[aria-selected=true]{background:var(--tab);border-color:var(--tab);color:var(--bg)}
+.tbcard{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:var(--warm)}
+.tbcard p{margin:6px 0 0}
+.tbtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tbt{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;line-height:1.1}
+.tbtag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--line);white-space:nowrap}
+.tbtag.ouvert{background:#1f8a4c;color:#fff}.tbtag.clos{background:var(--ink);color:var(--bg)}
+.tbseg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.tbseg button,.tbchips button,.tbyn button{min-height:40px;padding:6px 12px;font-size:15px}
+.tbseg button[aria-pressed=true],.tbchips button[aria-pressed=true],.tbyn button[aria-pressed=true]{background:var(--tab);border-color:var(--tab);color:var(--bg)}
+.tbaws{display:grid;gap:8px;margin-top:12px}
+.tbprev{display:grid;gap:4px;margin:10px 0 0;padding:0;list-style:none}.tbprev li{display:flex;gap:10px;align-items:baseline}.tbprev li span{font-size:20px;width:28px;text-align:center;flex:none}.tbprev small{color:var(--mute)}
+.tbaw{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
+.tbaw.done{border-color:var(--tab)}
+.tbi{font-size:30px;line-height:1.2;text-align:center}
+.tbawt{display:grid;gap:4px}.tbawt b{font-size:17px;line-height:1.2}.tbawt small{color:var(--mute);font-size:14px;line-height:1.3}
+.tbawt select{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:6px 10px}
+.tbawt em{font-style:normal;font-size:14px;font-weight:600;color:var(--tab)}.tbawt em:empty{display:none}
+.tbchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px}.tbchips button{flex:none}
+.tbres{padding:12px 0 4px;border-bottom:1px solid var(--line)}
+.tbresh{display:flex;align-items:center;gap:8px}.tbresh .tbi{font-size:24px}.tbresh b{font-size:18px}
+.tbnone{margin:4px 0 8px 34px}
+.tbpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;max-width:420px;margin:8px auto 4px}
+.pod{display:grid;justify-items:center;text-align:center;gap:2px}
+.pod .pn{font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.pod .pv{font-size:13px;color:var(--mute)}
+.pod i{display:grid;place-items:center;width:100%;border-radius:8px 8px 0 0;background:var(--m1);transform-origin:bottom}
+.pod.p1 i{background:var(--tab)}.pod.p2 i{background:var(--sky2)}
+.pod i em{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;color:var(--ink)}
+.pod.p1 i em{font-size:26px}
+.tbpod.anim .pod i{animation:tbgrow .7s cubic-bezier(.2,.8,.2,1.15) both}
+.tbpod.anim .pod .pn,.tbpod.anim .pod .pv{animation:tbfade .5s ease both}
+.tbpod.anim .p3 i{animation-delay:.1s}.tbpod.anim .p3 .pn,.tbpod.anim .p3 .pv{animation-delay:.6s}
+.tbpod.anim .p2 i{animation-delay:.35s}.tbpod.anim .p2 .pn,.tbpod.anim .p2 .pv{animation-delay:.85s}
+.tbpod.anim .p1 i{animation-delay:.7s}.tbpod.anim .p1 .pn,.tbpod.anim .p1 .pv{animation-delay:1.2s}
+@keyframes tbgrow{from{transform:scaleY(0)}}
+@keyframes tbfade{from{opacity:0;transform:translateY(6px)}}
+.tbweek{display:grid;gap:8px}
+.tbwk{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.tbwk .tbi{font-size:24px}.tbwk p{margin:2px 0 0}
+.tbwk ol{margin:4px 0 0;padding:0;list-style:none;counter-reset:r}
+.tbwk li{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.tbwk li::before{counter-increment:r;content:counter(r) ".";width:1.4em;color:var(--mute)}.tbwk li span:first-child{flex:1}
+.tbcere-card{margin-top:22px;background:radial-gradient(120% 110% at 50% 0,#244a78 0,#0b1626 75%);color:#fff}
+.tbcere-card button:not(.go){background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
+details.tbadm{margin-top:18px;padding:10px 14px;border:1.5px dashed var(--line);border-radius:12px}
+details.tbadm summary{cursor:pointer;font-weight:600;min-height:32px}
+.tbinl{display:flex;gap:8px;margin-top:8px}.tbinl input{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:6px 10px}
+.tbprog{display:grid;gap:6px;margin:4px 0 10px}
+.tbprog div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.tbprog span{color:var(--mute);font-weight:500}
+.tbprog i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.tbprog u{display:block;height:100%;border-radius:5px;background:var(--tab);transition:width .5s}.tbprog u.g{background:#1f8a4c}
+.tbwho{margin-top:6px}
+.tbwho select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:6px 10px}
+.tbval .tbvrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.tbvrow small{display:block;color:var(--mute)}
+.tbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.tbbadge{display:grid;justify-items:center;align-content:start;gap:4px;min-height:132px;padding:10px 6px;border-radius:14px;text-align:center;font-weight:600}
+.tbbadge .med{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font-size:30px;background:var(--m2);box-shadow:inset 0 0 0 3px var(--tab)}
+.tbbadge .med i{position:absolute;right:-6px;top:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--ink);color:var(--bg);font:700 12px/22px Barlow,sans-serif;font-style:normal}
+.tbbadge b{font-size:14px;line-height:1.2}
+.tbbadge small{font-size:12.5px;color:var(--mute);font-weight:500}
+.tbbadge.lock .med{background:var(--line);box-shadow:none;filter:grayscale(1);opacity:.45}
+.tbbadge.lock b{color:var(--mute)}
+.tbbadge.wait .med{box-shadow:inset 0 0 0 3px #b7791f}.tbbadge.wait small{color:#b7791f;font-weight:700}
+.tbbadge.done{border-color:var(--tab)}
+.tbsafe{margin-top:18px}
+.tbform{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:10px}
+.tbform input,.tbform select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:6px 10px;width:100%}
+.tbform .tbwide{grid-column:1/-1}
+.tbform .cchk{grid-column:1/-1}
+.tbfile{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:1.5px dashed var(--line);border-radius:10px;font-weight:600;cursor:pointer}
+.tbfile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.tbfile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbfile.has{border-style:solid;border-color:var(--tab)}.tbform .cchk input{width:22px;min-height:0;padding:0}
+.tbsecret{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:#13223a;color:#e9eff7}
+.tbsecret .tbreveal{width:100%;margin-top:10px;min-height:64px;border:1.5px dashed rgba(255,255,255,.45);background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 10px,transparent 10px 20px);color:#fff}
+.tbsecret .tbmis{font-family:"Barlow Condensed",sans-serif;font-size:24px;line-height:1.2;margin:10px 0 6px}
+.tbsecret .fine{color:#b8c7da}
+.tbsecret button:not(.tbreveal){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);color:#fff}
+.tbnomis{margin:4px 0 14px}
+.tbmrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tbmrow p{margin:2px 0}.tbmrow small{color:var(--mute)}
+.tbwin{color:#1f8a4c;font-weight:700}
+.tbyn{display:flex;gap:6px}
+.tbcnts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tbc{display:grid;grid-template-rows:1fr auto;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.tbcp{position:relative;display:grid;justify-items:start;align-content:start;gap:2px;border:0;border-radius:0;padding:12px 12px 10px;text-align:left;min-height:138px}
+.tbcp .ci{font-size:26px;line-height:1.1}
+.tbcp .cl{font-size:14.5px;font-weight:600;line-height:1.25}
+.tbcp .cv{font-family:"Barlow Condensed",sans-serif;font-size:36px;line-height:1;margin-top:4px}
+.tbcp .cv small{font-size:18px}
+.tbcp .ct{font-size:13px;color:var(--mute);font-weight:500}
+.tbcp .cplus{position:absolute;right:10px;top:10px;display:grid;place-items:center;min-width:36px;height:36px;padding:0 6px;border-radius:18px;background:var(--red);color:#fff;font-weight:700}
+.tbcp.pop .cplus{animation:tbpop .45s ease}
+@keyframes tbpop{40%{transform:scale(1.35)}}
+.tbcu{min-height:38px;border:0;border-top:1px solid var(--line);border-radius:0;font-size:14px;font-weight:500;color:var(--mute)}
+.tbpre{white-space:pre-line;margin:0!important}
+.tbbars{display:grid;gap:8px;margin-top:6px}
+.tbbar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.tbbar .bl{line-height:1.25;overflow-wrap:anywhere}
+.tbbar .bt{height:12px;border-radius:0 4px 4px 0;background:transparent}
+.tbbar .bt i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--tab)}
+.tbbar b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbchartw{margin-top:8px}
+.tbchart{display:block;width:100%;max-width:520px;height:auto;overflow:visible}
+.tbchart .ax{stroke:var(--line);stroke-width:1}
+.tbchart .bar{fill:var(--tab)}
+.tbchart .hit{fill:transparent}
+.tbchart .col.on .bar,.tbchart .col:hover .bar{fill:var(--red)}
+.tbchart .col:focus{outline:none}.tbchart .col:focus-visible .hit{stroke:var(--red);stroke-width:2}
+.tbchart text{font:500 12px Barlow,sans-serif;fill:var(--mute);text-anchor:middle}
+.tbchart .vl{fill:var(--ink);font-weight:700}
+.tbload{padding:16px 0}
+#tbGate{padding:16px;border-radius:14px;background:var(--warm)}#tbGate p{margin:0}
+#tbOff,#tbQueue,#tbErr{margin:0 0 10px}#tbErr{color:var(--red);font-weight:600}
+body.tbnoscroll{overflow:hidden}
+@media(min-width:560px){.tbmrow{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+</style>
+<div class="in">
+  <h2>La Tribu</h2>
+  <p class="lead">Votes du soir, badges, missions secrètes et statistiques parfaitement inutiles. Pour rire ensemble, rien de plus.</p>
+  <div id="tbGate" hidden></div>
+  <div id="tbMain" hidden>
+    <nav id="tbNav" role="tablist" aria-label="La Tribu">
+      <button type="button" role="tab" data-a="panel" data-p="awards">🏆 Awards</button>
+      <button type="button" role="tab" data-a="panel" data-p="defis">🎖️ Défis</button>
+      <button type="button" role="tab" data-a="panel" data-p="mission">🤫 Mission</button>
+      <button type="button" role="tab" data-a="panel" data-p="compteurs">📊 Compteurs</button>
+      <button type="button" role="tab" data-a="panel" data-p="bilan">📜 Bilan</button>
+    </nav>
+    <p id="tbOff" class="fine" hidden>Hors ligne : dernières données reçues. Les votes et les badges attendent le retour du réseau.</p>
+    <p id="tbQueue" class="fine" hidden></p>
+    <p id="tbErr" role="alert" hidden></p>
+    <div class="tbp" data-p="awards" id="tbAwards"></div>
+    <div class="tbp" data-p="defis" id="tbDefis" hidden></div>
+    <div class="tbp" data-p="mission" id="tbMission" hidden></div>
+    <div class="tbp" data-p="compteurs" id="tbCompteurs" hidden></div>
+    <div class="tbp" data-p="bilan" id="tbBilan" hidden></div>
+  </div>
+</div>
+</section>
+
+</main>
+
+<nav class="tabs" aria-label="Sections">
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tabs button{border:0;border-radius:0;background:none;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;min-height:60px;color:var(--mute);padding:6px 0}
+.tabs button[aria-current=page]{color:var(--tab)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<button type="button" data-v="meteo"><svg viewBox="0 0 24 24"><path d="M2 20 9 8l4 6 3-4 6 10Z"/><circle cx="17" cy="5" r="2"/></svg>Météo</button>
+<button type="button" data-v="plan"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M8 11h8M8 15h5"/></svg>Plan</button>
+<button type="button" data-v="pistes"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></svg>Pistes</button>
+<button type="button" data-v="carnet"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Carnet</button>
+<button type="button" data-v="groupe"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>Groupe</button>
+<button type="button" data-v="matin"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Matin</button>
+<button type="button" data-v="tribu" hidden><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4v4h-4z"/></svg>Tribu</button>
+</nav>
+
+<script>
+{
+const DAYS=[
+ {d:'2026-12-26',wd:'sam.',dn:'26 déc.',lab:'Arrivée'},
+ {d:'2026-12-27',wd:'dim.',dn:'27 déc.',j:1},
+ {d:'2026-12-28',wd:'lun.',dn:'28 déc.',j:2},
+ {d:'2026-12-29',wd:'mar.',dn:'29 déc.',j:3},
+ {d:'2026-12-30',wd:'mer.',dn:'30 déc.',j:4},
+ {d:'2026-12-31',wd:'jeu.',dn:'31 déc.',j:5,x:'Réveillon'},
+ {d:'2027-01-01',wd:'ven.',dn:'1er janv.',j:6,x:'Jour de l’an'},
+ {d:'2027-01-02',wd:'sam.',dn:'2 janv.',lab:'Départ'}];
+const CHK=['Casque','Masque ou lunettes','Gants ou moufles','Cache-cou','Crème solaire et stick lèvres','Forfait dans la poche','Goûter et eau','Numéro d’un parent dans la poche','Heure et lieu du cours ESF vérifiés'];
+const NIV=[['Enfants',['Piou-Piou','Blanchot','Sifflote','Garolou','Ourson','Flocon','1re étoile','2e étoile','3e étoile','Étoile de bronze','Étoile d’argent','Étoile d’or']],['Tests de performance',['Flèche','Chamois','Fusée']],['Ados et adultes',['Débutant','Classe 1','Classe 2','Classe 3','Classe 4']]];
+const NIV_OPTS='<option value="">Niveau ESF</option>'+NIV.map(([g,l])=>`<optgroup label="${g}">${l.map(n=>`<option value="${n}">${n}</option>`).join('')}</optgroup>`).join('');
+const PF=[['esf','Cours ESF'],['groupes','Qui skie avec qui'],['secteur','Secteur'],['rdv','RDV de midi'],['dej','Déjeuner'],['apres','Après-ski'],['diner','Dîner'],['notes','Notes']];
+const API='https://api.open-meteo.com/v1/forecast?latitude=46.19&longitude=6.77&timezone=Europe%2FParis&forecast_days=16&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,snowfall,weather_code,visibility,freezing_level_height&elevation=';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>typeof v==='number'&&Number.isFinite(v);
+const r0=v=>num(v)?String(Math.round(v)).replace('-','−'):'—';
+/* Bêta : espace de stockage séparé de la v9 (préfixe avz10-). Les clés avz-* de la v9 ne sont jamais lues ni écrites ici. */
+const K10=k=>String(k).replace(/^avz-/,'avz10-');
+const LS={get(k,d){try{const v=localStorage.getItem(K10(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K10(k),JSON.stringify(v))}catch(e){}}};
+const ymd=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const pd=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const D=d=>DAYS.find(x=>x.d===d);
+const dayLabel=d=>{const x=D(d);return (x.j?'J'+x.j+' · ':x.lab+' · ')+x.wd+' '+x.dn};
+const hm=s=>{if(typeof s!=='string'||s.length<16)return '—';return +s.slice(11,13)+' h '+s.slice(14,16)};
+const Y=a=>420-(a-900)*0.172;
+
+const ST=Object.assign({jours:{},carnet:{},tribu:{}},LS.get('avz-data',{}));
+const persist=()=>LS.set('avz-data',ST);
+/* Mode collaboratif : plan, carnet et groupe viennent du séjour partagé (avz-sync.js). */
+const SH=()=>window.AvzShared&&window.AvzShared.active()?window.AvzShared:null;
+const REC=(c,d)=>{const sh=SH(),r=sh?sh.record(c,d):null;return r||(ST[c][d]||{})};
+const TH=Object.assign({vent:60,froid:-15,neige:15},LS.get('avz-th',{}));
+let W=LS.get('avz-wx',null);
+let cur=(()=>{const t=ymd(new Date());if(D(t))return t;const s=LS.get('avz-day',null);if(D(s))return s;return t>'2027-01-02'?'2027-01-02':'2026-12-27'})();
+let view=LS.get('avz-view','meteo');
+
+/* ---------- météo ---------- */
+function slice(src,key,from,to){const t=src&&src.hourly&&src.hourly.time||[],v=src&&src.hourly&&src.hourly[key]||[],o=[];for(let k=0;k<t.length;k++)if(t[k]>=from&&t[k]<=to&&num(v[k]))o.push(v[k]);return o}
+const mx=a=>a.length?Math.max(...a):null,mn=a=>a.length?Math.min(...a):null,sum=a=>a.length?a.reduce((x,y)=>x+y,0):null,avg=a=>a.length?sum(a)/a.length:null;
+const lead=d=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((pd(d)-t)/864e5)};
+function sky(c){
+  if(!num(c))return [null,'—'];
+  if(c>=95)return ['orage','Orage'];
+  if((c>=71&&c<=77)||c===85||c===86)return ['neige','Neige'];
+  if((c>=51&&c<=67)||(c>=80&&c<=82))return ['pluie','Pluie'];
+  if(c===45||c===48)return ['jour blanc','Brouillard'];
+  if(c===3)return ['couvert','Couvert'];
+  if(c>=1)return ['variable','Éclaircies'];
+  return ['grand beau','Grand beau'];
+}
+function wx(d){
+  if(!W||!W.st||!W.st.daily)return null;
+  const i=W.st.daily.time.indexOf(d);if(i<0)return null;
+  const a=d+'T09:00',b=d+'T16:00';
+  const side=src=>{if(!src||!src.daily)return {};const j=src.daily.time.indexOf(d);return {tmin:src.daily.temperature_2m_min[j],tmax:src.daily.temperature_2m_max[j],ressenti:mn(slice(src,'apparent_temperature',d+'T09:00',d+'T11:00')),vent:mx(slice(src,'wind_speed_10m',a,b)),rafales:mx(slice(src,'wind_gusts_10m',a,b))}};
+  const t=W.st.hourly.time,co=W.st.hourly.weather_code||[],vi=W.st.hourly.visibility||[];
+  let white=0,worst=null,noon=null;
+  for(let k=0;k<t.length;k++){if(t[k]<a||t[k]>b)continue;const c=co[k];if(c===45||c===48||(num(vi[k])&&vi[k]<1000))white++;if(num(c)&&c>=51&&(worst===null||c>worst))worst=c;if(t[k]===d+'T12:00')noon=c}
+  const [ciel,cielL]=sky(worst!==null?worst:white>=3?45:noon);
+  const prev=ymd(new Date(pd(d).getTime()-864e5));
+  return {station:side(W.st),sommet:side(W.su),ciel,cielL,jourBlanc:white>=3,neige:sum(slice(W.st,'snowfall',prev+'T18:00',b)),iso:avg(slice(W.st,'freezing_level_height',d+'T11:00',d+'T14:00')),lever:W.st.daily.sunrise[i],coucher:W.st.daily.sunset[i],lead:lead(d)};
+}
+function verdict(b){
+  const F=[],st=b.station,su=b.sommet;
+  const g=num(su.rafales)?su.rafales:su.vent;
+  if(num(g)&&g>=TH.vent)F.push({l:2,t:`Rafales autour de ${r0(g)} km/h en haut : télésièges exposés peut-être fermés, prévoir un plan B plus bas`});
+  if(b.ciel==='orage')F.push({l:2,t:'Orage possible : rester près des remontées couvertes et des restaurants'});
+  if(b.ciel==='pluie')F.push({l:2,t:'Pluie annoncée : prévoir une activité de repli pour les enfants'});
+  if(b.jourBlanc)F.push({l:2,t:'Jour blanc probable : pistes en forêt, groupes serrés, enfants devant'});
+  const rs=[st.ressenti,su.ressenti].filter(num),r=rs.length?Math.min(...rs):null;
+  if(num(r)&&r<=TH.froid)F.push({l:1,t:`Ressenti jusqu’à ${r0(r)}° le matin : visages couverts, pauses au chaud pour les enfants`});
+  if(b.ciel==='neige')F.push({l:1,t:'Chutes de neige sur les heures de ski : visibilité réduite par moments'});
+  if(num(b.iso)&&b.iso>1800&&(b.ciel==='neige'||b.ciel==='pluie'))F.push({l:1,t:'Isotherme au-dessus de la station : neige lourde ou pluie possible en bas'});
+  const pow=num(b.neige)&&b.neige>=TH.neige;
+  if(pow)F.push({l:0,t:`${r0(b.neige)} cm de neige fraîche`});
+  if(b.ciel==='grand beau')F.push({l:0,t:'Grand beau : crème solaire et masque pour tout le monde'});
+  let title='Journée sans souci particulier';
+  if(F.some(f=>f.l===2))title='Journée à adapter';
+  else if(F.some(f=>f.l===1))title='Bonne journée, avec précautions';
+  else if(pow)title='Poudreuse au programme';
+  else if(b.ciel==='grand beau')title='Grand beau, on monte';
+  return {title,F};
+}
+const sideTxt=o=>{const p=[];if(num(o.ressenti))p.push('ressenti '+r0(o.ressenti)+'°');if(num(o.rafales))p.push('rafales '+r0(o.rafales)+' km/h');else if(num(o.vent))p.push('vent '+r0(o.vent)+' km/h');return p.join(' · ')||'données incomplètes'};
+const temps=o=>(num(o.tmin)||num(o.tmax))?r0(o.tmin)+'° / '+r0(o.tmax)+'°':'—';
+const leadTxt=n=>n<0?'Journée passée : prévision conservée telle quelle.':n<=2?'Prévision à court terme.':n<=6?'Prévision à quelques jours : à reconfirmer la veille.':'Tendance lointaine : à prendre avec prudence.';
+
+function renderBrief(){
+  $('vDay').textContent=dayLabel(cur);
+  const b=wx(cur),il=$('isoLine'),iL=$('isoL');
+  if(!b){
+    ['stT','suT','fNeige','fIso','fCiel','fSol'].forEach(i=>$(i).textContent='—');
+    ['stS','suS'].forEach(i=>$(i).textContent='en attente');
+    il.setAttribute('visibility','hidden');iL.hidden=true;$('flags').innerHTML='';FX.set('flurry');
+    if(!W){$('vTitle').textContent='Prévisions en chargement';$('vSum').textContent='Il faut une connexion pour la première mise à jour. Ensuite, les dernières prévisions restent consultables sans réseau.'}
+    else{const from=ymd(new Date(pd(cur).getTime()-15*864e5));$('vTitle').textContent='Pas encore de prévision';$('vSum').textContent=lead(cur)>0?`Les prévisions couvrent 16 jours : celles de ce jour arriveront à partir du ${pd(from).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`:'Ce jour n’est plus dans les prévisions.'}
+    return;
+  }
+  $('stT').textContent=temps(b.station);$('stS').textContent=sideTxt(b.station);
+  $('suT').textContent=temps(b.sommet);$('suS').textContent=sideTxt(b.sommet);
+  if(num(b.iso)){const a=Math.max(950,Math.min(b.iso,2780)),y=Y(a);il.setAttribute('y1',y);il.setAttribute('y2',y);il.setAttribute('visibility','visible');iL.hidden=false;iL.style.top=(y/420*100)+'%';iL.textContent='0 °C '+(b.iso>2780?'au-dessus des sommets':'à '+(Math.round(b.iso/50)*50).toLocaleString('fr-FR')+' m')}
+  else{il.setAttribute('visibility','hidden');iL.hidden=true}
+  FX.set(b.ciel==='neige'?'snow':b.ciel==='pluie'||b.ciel==='orage'?'rain':b.jourBlanc||b.ciel==='jour blanc'?'fog':b.ciel==='grand beau'?'sun':b.ciel==='couvert'?'cloud':'partly');
+  const v=verdict(b);
+  $('vTitle').textContent=v.title;
+  $('vSum').textContent=leadTxt(b.lead);
+  $('flags').innerHTML=v.F.map(f=>`<li class="l${f.l}">${esc(f.t)}</li>`).join('')||'<li>Rien de particulier selon vos seuils.</li>';
+  $('fNeige').textContent=num(b.neige)?(b.neige<1&&b.neige>0?'< 1':r0(b.neige))+' cm':'—';
+  $('fIso').textContent=num(b.iso)?(Math.round(b.iso/50)*50).toLocaleString('fr-FR')+' m':'—';
+  $('fCiel').textContent=b.cielL;
+  $('fSol').textContent=hm(b.lever)+' → '+hm(b.coucher);
+}
+function wxStatus(){
+  if(!W){$('wxState').textContent=navigator.onLine?'':'Hors réseau.';return}
+  const t=new Date(W.at),age=(Date.now()-W.at)/36e5;
+  const when=(ymd(t)===ymd(new Date())?'aujourd’hui':'le '+t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' à '+t.getHours()+' h '+String(t.getMinutes()).padStart(2,'0');
+  $('wxState').textContent='Prévisions mises à jour '+when+(age>6?' : actualisez dès que vous avez du réseau.':'.');
+}
+let loading=false;
+async function refresh(force){
+  if(loading)return;
+  if(!force&&W&&Date.now()-W.at<36e5){wxStatus();return}
+  loading=true;$('wxBtn').disabled=true;$('wxBtn').textContent='Mise à jour…';$('wxErr').textContent='';
+  try{
+    const [st,su]=await Promise.all([1800,2466].map(e=>fetch(API+e,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})));
+    if(!st.daily||!st.hourly)throw new Error('format');
+    W={at:Date.now(),st,su};LS.set('avz-wx',W);
+    renderDays();renderBrief();
+  }catch(e){$('wxErr').textContent=W?'Pas de réseau ou service injoignable : affichage des dernières prévisions reçues.':'Pas de réseau ou service injoignable. Réessayez avec une connexion.'}
+  finally{loading=false;$('wxBtn').disabled=false;$('wxBtn').textContent='Actualiser';wxStatus()}
+}
+function briefText(){
+  const b=wx(cur);if(!b)return '';
+  const v=verdict(b);
+  return [`Météo Avoriaz, ${dayLabel(cur)}`,v.title,`Station 1 800 m : ${temps(b.station)}, ${sideTxt(b.station)}`,`Hauts-Forts 2 466 m : ${temps(b.sommet)}, ${sideTxt(b.sommet)}`,`Ciel : ${b.cielL}`,num(b.neige)?`Neige fraîche : ${r0(b.neige)} cm`:'',num(b.iso)?`Isotherme 0 °C à midi : ${Math.round(b.iso/50)*50} m`:'',...v.F.map(f=>'• '+f.t),'Source : Open-Meteo, estimation'].filter(Boolean).join('\n');
+}
+
+/* ---------- jours et vues ---------- */
+function renderDays(){
+  $('days').innerHTML=DAYS.map(x=>{const b=wx(x.d);const t=b&&num(b.station.tmax)?`<em>${r0(b.station.tmin)}° / ${r0(b.station.tmax)}° · ${esc(b.cielL)}</em>`:'';return `<button type="button" data-d="${x.d}" aria-pressed="${x.d===cur}"><b>${x.j?'J'+x.j:x.lab}</b><span>${x.wd} ${x.dn}</span>${x.x?`<i>${x.x}</i>`:''}${t}</button>`}).join('');
+}
+function setDay(d,scroll){
+  cur=d;LS.set('avz-day',d);
+  document.querySelectorAll('#days button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.d===d)));
+  if(scroll){const b=document.querySelector(`#days button[data-d="${d}"]`);b&&b.scrollIntoView({inline:'center',block:'nearest'})}
+  const L=dayLabel(d),P=L.endsWith('.')?L:L+'.';
+  $('planDay').textContent='Plan du '+P+' Remplissez-le la veille au soir, puis partagez-le au groupe. Les textes en gris sont des exemples.';
+  $('carnetDay').textContent=P+' Deux minutes après le dîner pour garder la trace de la journée.';
+  $('chkDay').textContent='Pour le '+P+' À cocher enfant par enfant ; les coches repartent à zéro chaque jour.';
+  renderBrief();fill();renderChk();
+}
+function show(v){
+  view=v;LS.set('avz-view',v);
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+  $('days').hidden=v==='groupe'||v==='pistes'||v==='tribu';
+  window.scrollTo(0,0);
+  FX.sync();
+}
+
+/* ---------- plan, carnet ---------- */
+function fill(){
+  document.querySelectorAll('[data-c]').forEach(el=>{if(el===document.activeElement)return;const v=REC(el.dataset.c,cur)[el.dataset.f];el.value=typeof v==='string'?v:''});
+  const n=REC('carnet',cur).note;
+  document.querySelectorAll('#note button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===n)));
+  renderWeek();
+  if(window.AvzSharedUI)window.AvzSharedUI.paint(cur);
+}
+function put(c,id,f,v){const sh=SH();if(sh&&(c==='jours'||c==='carnet')&&sh.edit(c,id,f,v)!==false){if(c==='carnet')renderWeek();return}if(sh&&c==='tribu')return;ST[c][id]=Object.assign({},ST[c][id]||{},{[f]:v});persist();if(c==='carnet')renderWeek()}
+function renderWeek(){
+  const sh=SH();
+  $('week').innerHTML=DAYS.filter(x=>x.j).map(x=>{const c=sh?sh.weekDay(x.d):(ST.carnet[x.d]||{});const n=num(c.note)?c.note:0;const ou=typeof c.ou==='string'?c.ou.split('\n')[0]:'';return `<div class="wk"><b>J${x.j} ${x.wd}</b><div class="bar2"><i style="width:${n*20}%"></i></div>${ou||n?`<small>${n?n+'/5':''}${n&&ou?' · ':''}${esc(ou)}</small>`:''}</div>`}).join('');
+}
+function planText(){
+  const p=REC('jours',cur);
+  const lines=PF.filter(([k])=>typeof p[k]==='string'&&p[k].trim()).map(([k,l])=>`${l} : ${p[k].trim()}`);
+  const b=wx(cur);
+  const ev=SH()?SH().eventLines(cur):[];
+  return [`Plan du ${dayLabel(cur)}`,b?`Météo : ${verdict(b).title} (station ${temps(b.station)})`:'',...lines,...ev].filter(Boolean).join('\n');
+}
+function carnetText(){
+  const c=REC('carnet',cur);
+  const L=[['ou','Où on a skié'],['moment','Moment fort'],['progres','Progrès des enfants']].filter(([k])=>typeof c[k]==='string'&&c[k].trim()).map(([k,l])=>`${l} : ${c[k].trim()}`);
+  return [`Avoriaz, ${dayLabel(cur)}`,num(c.note)?`Neige : ${c.note}/5`:'',...L].filter(Boolean).join('\n');
+}
+async function share(txt,btn,boxId){
+  if(!txt)return;
+  const box=$(boxId);
+  if(navigator.share){try{await navigator.share({text:txt});box.hidden=true;return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(txt);const o=btn.textContent;btn.textContent='Copié, à coller dans le groupe';setTimeout(()=>btn.textContent=o,2000);box.hidden=true}
+  catch(e){box.hidden=false;box.value=txt;box.focus();box.select()}
+}
+
+/* ---------- groupe ---------- */
+function rowHTML(id){const i=esc(id);return `<div class="row" data-id="${i}"><input id="n-${i}" type="text" aria-label="Prénom" placeholder="Prénom" data-k="nom" autocapitalize="words"><select id="v-${i}" aria-label="Niveau ESF" data-k="niveau">${NIV_OPTS}</select><select id="t-${i}" aria-label="Adulte ou enfant" data-k="type"><option value="adulte">Adulte</option><option value="petit">Petit adulte</option><option value="enfant">Enfant</option></select><label class="esf"><input id="e-${i}" type="checkbox" data-k="esf">Cours ESF</label><button type="button" class="del">Retirer</button></div>`}
+function people(){const sh=SH();if(sh)return sh.groupPeople();return Object.entries(ST.tribu).map(([id,p])=>Object.assign({id},p)).sort((a,b)=>(a.c||0)-(b.c||0))}
+function renderTribu(){
+  if(SH()){const arr=people();$('nA').textContent=arr.filter(p=>p.type!=='enfant'&&p.type!=='petit').length;$('nE').textContent=arr.filter(p=>p.type==='enfant'||p.type==='petit').length;$('nC').textContent=arr.filter(p=>p.esf===true).length;return}
+  const list=$('tribuList'),arr=people(),ids=new Set(arr.map(p=>p.id));
+  list.querySelectorAll('.row').forEach(r=>{if(!ids.has(r.dataset.id))r.remove()});
+  arr.forEach(p=>{
+    let row=[...list.children].find(r=>r.dataset.id===p.id);
+    if(!row){list.insertAdjacentHTML('beforeend',rowHTML(p.id));row=list.lastElementChild}
+    row.querySelectorAll('[data-k]').forEach(el=>{if(el===document.activeElement)return;const v=p[el.dataset.k];if(el.type==='checkbox')el.checked=v===true;else if(el.dataset.k==='type')el.value=v==='enfant'||v==='petit'?v:'adulte';else if(el.dataset.k==='niveau'){const s=typeof v==='string'?v:'';if(s&&![...el.options].some(o=>o.value===s))el.add(new Option(s,s));el.value=s}else el.value=typeof v==='string'?v:''});
+  });
+  $('nA').textContent=arr.filter(p=>p.type!=='enfant'&&p.type!=='petit').length;
+  $('nE').textContent=arr.filter(p=>p.type==='enfant'||p.type==='petit').length;
+  $('nC').textContent=arr.filter(p=>p.esf===true).length;
+  $('empty').hidden=arr.length>0;
+}
+function addPerson(type){const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);ST.tribu[id]={nom:'',niveau:'',type,esf:false,c:Date.now()};persist();renderTribu();const el=$('n-'+id);el&&el.focus()}
+function groupeText(){
+  const arr=people(),line=p=>`${p.nom||'?'}${p.niveau?' ('+p.niveau+')':''}${p.esf?', cours ESF':''}`;
+  const of=t=>arr.filter(p=>t==='adulte'?p.type!=='enfant'&&p.type!=='petit':p.type===t).map(line).join(', ');
+  return ['Le groupe à Avoriaz','Adultes : '+of('adulte'),'Petits adultes : '+of('petit'),'Enfants : '+of('enfant')].filter(l=>!/ : $/.test(l)).join('\n');
+}
+
+/* ---------- matin ---------- */
+function renderChk(){
+  const done=LS.get('avz-chk-'+cur,[]);
+  $('chk').innerHTML=CHK.map((t,i)=>`<li><label><input type="checkbox" id="chk-${i}" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(t)}</span></label></li>`).join('');
+}
+
+/* ---------- saisie ---------- */
+const tgt=el=>{if(!el||!el.dataset)return null;if(el.dataset.c)return {c:el.dataset.c,id:cur,f:el.dataset.f};if(el.dataset.k){const r=el.closest('.row');return r?{c:'tribu',id:r.dataset.id,f:el.dataset.k}:null}return null};
+const val=el=>el.type==='checkbox'?el.checked:el.value;
+document.addEventListener('input',e=>{const t=tgt(e.target);if(t&&e.target.type!=='checkbox'&&e.target.tagName!=='SELECT')put(t.c,t.id,t.f,val(e.target))});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.closest&&el.closest('#chk')){LS.set('avz-chk-'+cur,[...document.querySelectorAll('#chk input:checked')].map(x=>+x.dataset.i));return}
+  const t=tgt(el);if(!t)return;put(t.c,t.id,t.f,val(el));if(t.c==='tribu')renderTribu();
+});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDay(b.dataset.d,true)});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+$('note').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const n=+b.dataset.n,c=REC('carnet',cur).note;put('carnet',cur,'note',c===n?null:n);fill()});
+$('wxBtn').addEventListener('click',()=>refresh(true));
+$('shBrief').addEventListener('click',e=>{const t=briefText();if(!t){$('wxErr').textContent='Pas encore de prévision pour ce jour.';return}share(t,e.currentTarget,'copyBrief')});
+$('shPlan').addEventListener('click',e=>share(planText(),e.currentTarget,'copyPlan'));
+$('shCarnet').addEventListener('click',e=>share(carnetText(),e.currentTarget,'copyCarnet'));
+$('shGroupe').addEventListener('click',e=>share(groupeText(),e.currentTarget,'copyGroupe'));
+$('shBackup').addEventListener('click',e=>share(JSON.stringify(ST),e.currentTarget,'copyBackup'));
+$('addA').addEventListener('click',()=>addPerson('adulte'));
+$('addE').addEventListener('click',()=>addPerson('enfant'));
+$('addP').addEventListener('click',()=>addPerson('petit'));
+$('tribuList').addEventListener('click',e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  const id=b.closest('.row').dataset.id;
+  if(b.dataset.armed){delete ST.tribu[id];persist();renderTribu();return}
+  b.dataset.armed='1';b.textContent='Confirmer ?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Retirer'}},3000);
+});
+$('chkReset').addEventListener('click',()=>{LS.set('avz-chk-'+cur,[]);renderChk()});
+[['vent','th-vent'],['froid','th-froid'],['neige','th-neige']].forEach(([k,i])=>{
+  const el=$(i);el.value=TH[k];
+  el.addEventListener('change',()=>{const v=parseFloat(el.value);if(Number.isFinite(v)){TH[k]=v;LS.set('avz-th',TH);renderBrief()}else el.value=TH[k]});
+});
+
+/* ---------- installation ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+function installCard(){
+  if(standalone||LS.get('avz-noinst',false))return;
+  $('install').hidden=false;
+  $('instTxt').textContent=ios?'Dans Safari : bouton Partager (le carré avec une flèche), puis « Sur l’écran d’accueil », puis Ajouter.':deferred?'Un appui suffit : l’appli s’ouvrira ensuite en plein écran, même sans réseau.':'Dans Chrome : menu ⋮ en haut à droite, puis « Installer l’appli » ou « Ajouter à l’écran d’accueil ».';
+  $('instBtn').hidden=!deferred;
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;installCard()});
+$('instBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true});
+$('instNo').addEventListener('click',()=>{LS.set('avz-noinst',true);$('install').hidden=true});
+
+/* ---------- animation du ciel ---------- */
+const FX=(()=>{
+  const wrap=document.querySelector('.mtn'),B=$('fxB'),F=$('fxF'),cb=B.getContext('2d'),cf=F.getContext('2d');
+  const still=matchMedia('(prefers-reduced-motion: reduce)'),dark=matchMedia('(prefers-color-scheme: dark)');
+  let w=0,h=0,kind='flurry',parts=[],clouds=[],raf=0,last=0;
+  const TAU=Math.PI*2;
+  function mk(any){const rain=kind==='rain',snow=kind==='snow';return {x:Math.random()*w,y:any?Math.random()*h:-8,r:rain?1:snow?1.1+Math.random()*2.6:0.9+Math.random()*1.8,vy:rain?420+Math.random()*220:snow?34+Math.random()*48:16+Math.random()*24,p:Math.random()*TAU}}
+  function seed(){
+    const k=Math.max(.6,Math.min(w*h/117000,2.5));
+    parts=Array.from({length:Math.round(({snow:150,flurry:40,rain:110}[kind]||0)*k)},()=>mk(true));
+    const nc={cloud:5,partly:2,snow:4,rain:4,flurry:2}[kind]||0;
+    clouds=Array.from({length:nc},()=>({x:Math.random()*w*1.2-w*.1,y:h*(.05+.17*Math.random()),s:(.6+Math.random()*.6)*Math.min(90,Math.max(56,w*.12)),v:5+Math.random()*10}));
+  }
+  function size(){
+    const d=Math.min(2,devicePixelRatio||1);w=wrap.clientWidth;h=wrap.clientHeight;if(!w||!h)return;
+    for(const c of [B,F]){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+    cb.setTransform(d,0,0,d,0,0);cf.setTransform(d,0,0,d,0,0);seed();draw(0,performance.now());
+  }
+  function cloud(c,x,y,s,col){c.fillStyle=col;c.beginPath();for(const [a,b,r] of [[0,0,.5],[.45,-.18,.42],[.9,0,.46],[.45,.14,.48],[1.25,.08,.34]]){c.moveTo(x+a*s+r*s,y+b*s);c.arc(x+a*s,y+b*s,r*s,0,TAU)}c.fill()}
+  function draw(dt,now){
+    const t=now/1000,dk=dark.matches;
+    cb.clearRect(0,0,w,h);cf.clearRect(0,0,w,h);
+    if(kind==='sun'||kind==='partly'){
+      const sx=w*.14,sy=h*.17,m=Math.min(w,h),R=m*.075;
+      const g=cb.createRadialGradient(sx,sy,R*.5,sx,sy,m*.32);g.addColorStop(0,dk?'rgba(255,236,170,.35)':'rgba(255,244,196,.75)');g.addColorStop(1,'rgba(255,244,196,0)');
+      cb.fillStyle=g;cb.fillRect(0,0,w,h);
+      cb.save();cb.translate(sx,sy);cb.rotate(t*.06);cb.strokeStyle=dk?'rgba(255,236,170,.35)':'rgba(255,250,225,.75)';cb.lineWidth=2;cb.lineCap='round';
+      for(let i=0;i<12;i++){cb.rotate(TAU/12);cb.beginPath();cb.moveTo(R*1.35,0);cb.lineTo(R*(1.75+.18*Math.sin(t*1.6+i)),0);cb.stroke()}
+      cb.restore();cb.fillStyle=dk?'#f3e3a8':'#fff6d2';cb.beginPath();cb.arc(sx,sy,R,0,TAU);cb.fill();
+    }
+    const grey=kind==='snow'||kind==='rain'||kind==='cloud';
+    const col=dk?(grey?'rgba(150,170,196,.42)':'rgba(170,190,215,.3)'):(grey?'rgba(236,242,249,.96)':'rgba(255,255,255,.92)');
+    for(const c of clouds){c.x+=c.v*dt;if(c.x>w+c.s*1.6)c.x=-c.s*1.8;cloud(cf,c.x,c.y,c.s,col)}
+    if(kind==='fog'){
+      for(let i=0;i<3;i++){const y=h*(.36+.17*i),r=Math.max(w*.28,140),sp=(t*(10+i*7))%(w+r*2);
+        for(let k=-1;k<4;k++){const x=k*(w/2.4)+sp-r;const g=cf.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,dk?'rgba(200,214,232,.4)':'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');cf.fillStyle=g;cf.fillRect(x-r,y-r*.45,r*2,r*.9)}}
+    }
+    if(kind==='rain'){
+      cf.strokeStyle=dk?'rgba(190,210,235,.5)':'rgba(70,110,170,.45)';cf.lineWidth=1.2;cf.beginPath();
+      for(const q of parts){q.y+=q.vy*dt;q.x-=40*dt;if(q.y>h+12||q.x<-12){Object.assign(q,mk(false));q.x=Math.random()*(w+40)}cf.moveTo(q.x,q.y);cf.lineTo(q.x-2.5,q.y+13)}
+      cf.stroke();
+    }else if(parts.length){
+      cf.fillStyle='rgba(255,255,255,.95)';cf.strokeStyle=dk?'rgba(0,0,0,0)':'rgba(90,130,185,.35)';cf.lineWidth=.6;cf.beginPath();
+      for(const q of parts){q.y+=q.vy*dt;q.x+=(Math.sin(t*.9+q.p)*14+4)*dt;if(q.y>h+6){Object.assign(q,mk(false))}if(q.x>w+6)q.x=-6;cf.moveTo(q.x+q.r,q.y);cf.arc(q.x,q.y,q.r,0,TAU)}
+      cf.fill();cf.stroke();
+    }
+  }
+  const running=()=>!document.hidden&&view==='meteo'&&!still.matches;
+  function loop(now){raf=0;const dt=Math.min(.05,(now-last)/1000)||0;last=now;draw(dt,now);if(running())raf=requestAnimationFrame(loop)}
+  function sync(){if(running()){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}else if(raf){cancelAnimationFrame(raf);raf=0}}
+  const ro=new ResizeObserver(size);ro.observe(wrap);
+  still.addEventListener('change',sync);dark.addEventListener('change',()=>draw(0,performance.now()));
+  return {set(k){if(k===kind)return;kind=k;if(w&&h){seed();draw(0,performance.now())}sync()},sync};
+})();
+
+/* ---------- hymne ---------- */
+{
+  const a=$('hymnAud'),ico=$('hymnIco'),PLAY='M8 5v14l11-7z',PAUSE='M7 5h4v14H7zM13 5h4v14h-4z';
+  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  let saved=false;
+  try{caches.open('avz10-media').then(c=>c.match('hymne.mp3')).then(r=>r&&r.blob()).then(b=>{if(b&&b.size&&a.paused&&!a.currentTime){a.src=URL.createObjectURL(b);saved=true}}).catch(()=>{})}catch(e){}
+  $('hymnBtn').addEventListener('click',()=>{if(a.paused)a.play().catch(()=>{$('hymnTime').textContent='Réseau ?'});else a.pause()});
+  a.addEventListener('play',()=>{ico.setAttribute('d',PAUSE);$('hymnBtn').setAttribute('aria-label','Mettre l’hymne en pause')});
+  a.addEventListener('pause',()=>{ico.setAttribute('d',PLAY);$('hymnBtn').setAttribute('aria-label','Écouter l’hymne de la semaine')});
+  a.addEventListener('ended',()=>{a.currentTime=0});
+  a.addEventListener('timeupdate',()=>{const d=a.duration||314;$('hymnBar').style.width=(a.currentTime/d*100)+'%';$('hymnTime').textContent=fmt(a.currentTime)+' / '+fmt(d)});
+  a.addEventListener('playing',()=>{if(saved)return;saved=true;try{fetch('hymne.mp3').then(r=>r.ok?caches.open('avz10-media').then(c=>c.put('hymne.mp3',r)):null).catch(()=>{})}catch(e){}});
+  $('hymnTxt').addEventListener('click',e=>{const bar=e.currentTarget.querySelector('.hbar').getBoundingClientRect();if(a.duration)a.currentTime=Math.max(0,Math.min(1,(e.clientX-bar.left)/bar.width))*a.duration});
+}
+
+/* ---------- plan des pistes ---------- */
+$('mapImg').addEventListener('error',()=>{$('mapImg').hidden=true;$('mapOff').hidden=false});
+addEventListener('online',()=>{if($('mapImg').hidden){$('mapImg').hidden=false;$('mapOff').hidden=true;$('mapImg').src=$('mapImg').src}});
+
+/* ---------- passerelle pour les modules de la bêta ---------- */
+window.AvzV9={fill:()=>fill(),renderTribu:()=>renderTribu(),cur:()=>cur,days:()=>DAYS.map(x=>x.d),local:()=>JSON.parse(JSON.stringify(ST)),NIV_OPTS,dayLabel:d=>dayLabel(d),esc};
+
+/* ---------- démarrage ---------- */
+renderDays();show(view);setDay(cur,false);renderTribu();installCard();wxStatus();
+refresh(false);
+document.addEventListener('visibilitychange',()=>{FX.sync();if(document.visibilityState==='visible')refresh(false)});
+addEventListener('online',()=>refresh(false));
+if('serviceWorker' in navigator){
+  let had=!!navigator.serviceWorker.controller,done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}had=true});
+  navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+}
+}
+</script>
+<p id="ctoast" role="status" hidden></p>
+<div id="tbSheet" hidden>
+<style>
+#tbSheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,16,28,.5)}
+#tbSheet .tbsh{position:relative;width:100%;max-width:620px;max-height:88vh;overflow:auto;padding:18px max(18px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -10px 30px rgba(0,0,0,.25);animation:tbup .25s ease}
+@keyframes tbup{from{transform:translateY(30px);opacity:.4}}
+#tbSheet .tbsh-x{position:absolute;right:12px;top:12px;min-height:40px;padding:6px 12px;font-size:15px}
+.tbsh-h{display:flex;gap:12px;align-items:center;padding-right:84px}
+.tbsh-h b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:26px;line-height:1.1}.tbsh-h span{color:var(--mute);font-size:14px}
+.tbsh-h .med{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:50%;font-size:34px;background:var(--m2);box-shadow:inset 0 0 0 3px var(--tab)}
+.tbsh-b p{margin:10px 0 0}
+.tbnote{padding:10px 12px;border-radius:10px;background:var(--warm);font-weight:500}
+.tbok{font-weight:700}.tbquote{font-style:italic}
+.tbph img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;margin-top:10px;background:var(--warm)}
+.tbwho2{margin-top:14px!important}
+body.tbnoscroll #ctoast{z-index:30}
+</style>
+<div class="tbsh" role="dialog" aria-modal="true" aria-label="Détail du défi"><button type="button" class="tbsh-x" data-a="sheetClose">Fermer</button><div class="tbsh-b"></div></div>
+</div>
+<div id="tbCere" hidden role="dialog" aria-modal="true" aria-label="Cérémonie des Avoriaz Awards">
+<style>
+#tbCere{position:fixed;inset:0;z-index:21;overflow:auto;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 0,#244a78 0,#0b1626 70%);color:#fff;text-align:center}
+#tbCere .tbx{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));min-height:40px;padding:6px 12px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff;font-size:15px}
+#tbCere .cstage{position:relative;max-width:520px;width:100%}
+#tbCere .ck{margin:0;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:#b8cde6}
+#tbCere .cico{font-size:84px;line-height:1.1;margin:10px 0 4px;animation:tbin .6s ease both}
+#tbCere h3{font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,9vw,48px);font-weight:700;line-height:1.05;margin:0}
+#tbCere .cs{margin:6px 0 0;color:#cfdced}
+#tbCere .cd{margin:22px 0 4px;font-size:18px;color:#cfdced}
+#tbCere .cw{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:clamp(40px,12vw,64px);font-weight:700;line-height:1.05;color:#ffd84d;overflow-wrap:anywhere}
+#tbCere .cv{margin:4px 0 0;color:#cfdced}
+#tbCere .later{animation:tbin .8s ease 2.6s both}
+#tbCere .cdots{display:flex;justify-content:center;gap:8px;margin:26px 0 0}
+#tbCere .cdots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}#tbCere .cdots i.on{background:#ffd84d}
+#tbCere .cadm{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+#tbCere .cadm button:not(.go){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff}
+#tbCere .conf{position:absolute;inset:-40px 0 0;pointer-events:none;overflow:hidden}
+#tbCere .conf i{position:absolute;left:var(--x);top:-20px;width:8px;height:14px;border-radius:2px;background:var(--c);opacity:0;animation:tbfall var(--d) linear 2.7s 2}
+@keyframes tbin{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes tbfall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(520px) rotate(var(--r))}}
+</style>
+<button type="button" class="tbx" data-a="cereClose">Fermer</button>
+<div class="cstage"></div>
+</div>
+
+<script src="supabase-js-2.121.0.js" defer></script>
+<script src="avz-config.js" defer></script>
+<script src="avz-cloud.js" defer></script>
+<script src="avz-cloud-ui.js" defer></script>
+<script src="avz-sync.js" defer></script>
+<script src="avz-sync-ui.js" defer></script>
+<script src="avz-tribu-data.js" defer></script>
+<script src="avz-tribu.js" defer></script>
+</body>
+</html>
