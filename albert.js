@@ -11,8 +11,8 @@ d.innerHTML=`
 <label>Journée <select id="alDay"></select></label>
 <div class="tools"><button id="alLocal">Programme</button><button id="alNews">La Gazette</button></div>
 <div id="alAI">
-<textarea id="alQ" maxlength="400" rows="2" placeholder="On fait quoi ce soir ?" aria-label="Question à Albert"></textarea>
-<small>En demandant à Albert, tu envoies à Claude ta question ou ta mission selon le mode et un résumé du programme ou des scores. Évite les informations personnelles et les codes.</small>
+<textarea id="alQ" maxlength="400" rows="2" placeholder="Écris ta question ici…" aria-label="Question à Albert"></textarea>
+<button id="alExample">Essayer « Bonjour Albert ! »</button><small>En demandant à Albert, tu envoies à Claude ta question ou ta mission selon le mode et un résumé du programme ou des scores. Évite les informations personnelles et les codes.</small>
 <div class="tools"><button class="primary" data-mode="question">Demander</button><button id="alMic" hidden>Dicter</button><button data-mode="matin">Briefing</button><button data-mode="mission">Ma mission</button><button data-mode="awards">Discours</button><button data-mode="stats">Chiffres</button></div>
 <small>Réponses IA à vérifier. Pour les pistes et les remontées, consulte les informations officielles.</small>
 </div></div>
@@ -22,13 +22,24 @@ d.innerHTML=`
 <div id="alImages"></div></div>`;
 document.body.append(d);
 let seq=0,who='',speech,links=[],share='';
+let busy=false,remember=null;
+const controls=[...d.querySelectorAll('.controls button,.controls select,.controls textarea')];
+function lock(v){
+ busy=v;
+ controls.forEach(b=>b.disabled=v);
+ d.setAttribute('aria-busy',String(v));
+}
+function show(t){
+ msg(t);
+ if(d.open)requestAnimationFrame(()=>{if(d.open)d.scrollTop=Math.max(0,$('alText').offsetTop-d.querySelector('.alTop').offsetHeight-12)});
+}
 const msg=t=>$('alText').textContent=t;
 function clear(){
- seq++;speech?.abort();speech=null;msg('');share='';
+ seq++;lock(false);speech?.abort();speech=null;msg('');share='';
  $('alEditions').replaceChildren();$('alExport').hidden=true;$('alImages').replaceChildren();
  $('alPhotos').value='';links.forEach(x=>URL.revokeObjectURL(x));links=[];
 }
-function reset(){clear();$('alQ').value='';if(d.open)d.close()}
+function reset(){remember=null;clear();$('alQ').value='';if(d.open)d.close()}
 function state(){
  const m=C.state().membership,k=m?m.stay_id+'/'+m.link_id:'';
  if(k!==who){reset();who=k}
@@ -46,26 +57,38 @@ function programme(){
  return [e.starts_at?A.toHM(e.starts_at):'Heure à préciser',e.title,x.place_name||e.location,x.family_id&&A.famName(x.family_id),x.status==='propose'&&'À confirmer'].filter(Boolean).join(' · ');
  });
  const items=A.rows('shopping_items').filter(i=>i.list==='courses'&&i.status==='a_acheter');
- msg([label(day()),...rows.length?rows:['Pas de rendez-vous enregistré.'],items.length?'À acheter · '+items.map(i=>i.label).join(', '):'',navigator.onLine?'':'Hors connexion · dernière copie'].filter(Boolean).join('\n\n'));
+ msg(['Programme · '+label(day()),...rows.length?rows:['Pas de rendez-vous enregistré.'],items.length?'À acheter · '+items.map(i=>i.label).join(', '):'',navigator.onLine?'':'Hors connexion · dernière copie'].filter(Boolean).join('\n\n'));
 }
 $('alOpen').onclick=()=>{
  $('alDay').replaceChildren(...window.AvzV9.days().map(j=>new Option(label(j),j)));
- $('alDay').value=window.AvzV9.cur();d.showModal();programme()
+ $('alDay').value=window.AvzV9.cur();d.showModal();programme();d.scrollTop=0;
+ if(remember&&remember.j===day()&&remember.until>Date.now())show(remember.text)
 };
 $('alDay').onchange=$('alLocal').onclick=programme;
-$('alClose').onclick=reset;d.onclose=()=>{if(d.open)return;clear();$('alQ').value=''};
+$('alClose').onclick=()=>d.close();d.onclose=()=>{if(d.open)return;clear();$('alQ').value=''};
+$('alExample').onclick=()=>{$('alQ').value='Bonjour Albert ! Présente-toi à la tribu en deux phrases avec humour.';ask('question')};
 async function ask(action){
+ if(busy)return;
  clear();const t=C.ticket(),n=seq,j=day(),q=$('alQ').value.trim();
- if(action==='question'&&!q)return msg('Écris ta question à Albert.');
+ if(action==='question'&&!q){$('alQ').focus();return msg('Écris ta question ou touche « Essayer ».')}
  if(!navigator.onLine)return msg('Hors connexion. Le bouton Programme reste disponible.');
  const weather=action==='matin'&&j===window.AvzV9.cur()?['stT','fCiel','wxState'].map(i=>$(i)?.textContent).filter(Boolean).join(' · '):'';
- msg('Albert consulte le carnet…');
+ $('alQ').blur();lock(true);remember=null;
+ show('Albert prépare sa réponse…');
+ let timeout;
  try{
- const {data,error}=await C.client().functions.invoke('albert',{body:{action,jour:j,q:action==='question'?q:undefined}});
+ const {data,error}=await Promise.race([
+ C.client().functions.invoke('albert',{body:{action,jour:j,q:action==='question'?q:undefined}}),
+ new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('delai')),42000)})
+ ]);
  if(!C.valid(t)||n!==seq)return;
- if(error||!data)throw Error();
- msg([weather,data.texte||data.info,...(data.lines||[])].filter(Boolean).join('\n\n'));
- }catch{if(C.valid(t)&&seq===n)msg('Albert est indisponible ou reste à activer. Programme fonctionne sans IA.')}
+ if(error||!data)throw error||Error('vide');
+ const text=[data.texte?'Albert · '+label(j):'Information',data.texte||data.info||'Réponse vide. Réessaie dans un instant.',weather,...(data.lines||[])].filter(Boolean).join('\n\n');
+ if(action!=='mission'&&data.texte)remember={j,text,until:Date.now()+180000};
+ show(text);
+ }catch(e){
+ if(C.valid(t)&&seq===n)show(e?.context?.status===403?'Profil non autorisé. Vérifie le séjour partagé.':e?.message==='delai'?'Délai dépassé. Vérifie la connexion et réessaie.':'Impossible de joindre Albert. Le programme reste disponible.');
+ }finally{clearTimeout(timeout);if(n===seq)lock(false)}
 }
 d.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>ask(b.dataset.mode));
 $('alNews').onclick=async()=>{
