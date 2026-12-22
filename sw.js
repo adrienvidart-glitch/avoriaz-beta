@@ -1,9 +1,10 @@
 // Garde l'appli disponible sans réseau. Changer V à chaque nouvelle version des fichiers.
 // Version bêta : ses copies portent le préfixe « avoriaz-beta- » et elle ne supprime
 // QUE ses propres anciennes copies, jamais celles de la v9 servie depuis /avoriaz/.
-const V = 'avoriaz-beta-10b5';
+const V = 'avoriaz-beta-10-1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
-  './avz-config.js', './avz-cloud.js', './avz-cloud-ui.js', './avz-sync.js', './avz-sync-ui.js', './avz-tribu-data.js', './avz-tribu.js', './supabase-js-2.121.0.js'];
+  './avz-config.js', './avz-cloud.js', './avz-cloud-ui.js', './avz-sync.js', './avz-sync-ui.js', './avz-tribu-data.js', './avz-tribu.js',
+  './avz-orga-data.js', './avz-orga.js', './supabase-js-2.121.0.js'];
 
 self.addEventListener('install', e => {
   // cache: 'reload' contourne le cache du navigateur pour récupérer la vraie nouvelle version.

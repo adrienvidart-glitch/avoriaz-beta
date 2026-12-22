@@ -62,13 +62,12 @@
 
   // ---------- porte d'entrée : onglet visible seulement si le séjour partagé est configuré ----------
   function gate() {
-    const st = Cloud.state(), tab = document.querySelector('.tabs button[data-v=tribu]');
+    const st = Cloud.state(), Nav = window.AvzNav;
     if (!st.configured) {
-      if (tab) tab.hidden = true;
-      if (visible()) { const b = document.querySelector('.tabs button[data-v=meteo]'); if (b) b.click(); }
+      if (Nav) Nav.setAvailable('tribu', false);
       return 'off';
     }
-    if (tab) tab.hidden = false;
+    if (Nav) Nav.setAvailable('tribu', true);
     const m = st.membership, inst = D.installed();
     const g = $('tbGate'), main = $('tbMain');
     if (!m) {
@@ -549,7 +548,7 @@
   async function onClick(e) {
     const b = e.target.closest('[data-a]'); if (!b || b.tagName === 'SELECT' || (b.tagName === 'INPUT' && b.type !== 'checkbox')) return;
     const a = b.dataset.a, id = b.dataset.id, t = tk();
-    if (a === 'goGroupe') { const t = document.querySelector('.tabs button[data-v=groupe]'); if (t) t.click(); return; }
+    if (a === 'goGroupe') { if (window.AvzNav) window.AvzNav.show('groupe'); return; }
     if (a === 'panel') { T.panel = b.dataset.p; LS.set('avz10-tribu-panel', T.panel); render(); load(); return; }
     if (a === 'voter') { T.voter = id; renderAwards(); return; }
     if (a === 'resday') {

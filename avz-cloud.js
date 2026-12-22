@@ -19,7 +19,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '10 bêta 5';
+  const VERSION = '10.1';
   const LIB = '@supabase/supabase-js 2.121.0';
   const CFG = window.AVZ_CONFIG || {};
   const K_CACHE = 'avz10-cache', K_STAY = 'avz10-stay', K_AUTH = 'avz10-auth', K_TOUCH = 'avz10-touch', K_CLOSE = 'avz10-fermeture';

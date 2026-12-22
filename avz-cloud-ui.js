@@ -190,7 +190,7 @@
   // ---------- événements ----------
   function wire() {
     $('cloudChip').addEventListener('click', () => {
-      const tab = document.querySelector('.tabs button[data-v="groupe"]'); if (tab) tab.click();
+      if (window.AvzNav) window.AvzNav.show('groupe');
       setTimeout(() => $('cloud').scrollIntoView({ block: 'start' }), 30);
     });
     $('cJoinBtn').addEventListener('click', join);
@@ -297,7 +297,7 @@
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     if (C.state().membership) return;
     $('cCode').value = C.formatToken(m[1]);
-    const tab = document.querySelector('.tabs button[data-v="groupe"]'); if (tab) tab.click();
+    if (window.AvzNav) window.AvzNav.show('groupe');
   }
 
   function start() {
