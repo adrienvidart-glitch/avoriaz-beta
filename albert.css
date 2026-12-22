@@ -1,0 +1,27 @@
+#alOpen{width:100%;margin:12px 0;padding:16px 18px;border:0;border-radius:16px;background:linear-gradient(112deg,#12354c,#185b70);color:white;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#alOpen[hidden],#albert [hidden]{display:none}
+#alOpen span,#albert h2{font:italic bold 26px Georgia,serif;color:#ffda8b}
+#albert{width:min(94vw,560px);max-height:90dvh;overflow:auto;padding:0;border:0;border-radius:20px;color:#14354b;background:#fffcf5;margin:auto;overscroll-behavior:contain}
+#albert::backdrop{background:#071d32a8}
+#albert .alTop{padding:18px 20px;background:#12354c;color:white;position:sticky;top:0;z-index:2}
+#albert h2{margin:0 0 4px}
+#albert button,#albert select,#albert textarea{font:inherit;font-size:16px;background:white;color:#12354c;min-height:44px;border:1px solid #c5d6d9;border-radius:12px;padding:8px 12px}
+#albert button{font-weight:600;cursor:pointer}
+#albert .primary,#albert button[aria-pressed=true]{background:#14576a;color:white}
+#albert button:disabled{opacity:.55}
+#albert .alBody{padding:18px}
+#albert textarea{width:100%;margin-top:12px;resize:vertical}
+#albert small{display:block;line-height:1.35;margin:6px 0}
+#albert .tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#albert #alText,#albert article{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+#albert article,#albert #alText:not(:empty){border-top:2px solid #d5a659;padding-top:12px;margin:14px 0}
+#albert article{font:17px/1.6 Georgia,serif}
+#albert img{max-width:100%;max-height:55vh;border-radius:12px;display:block;margin:10px auto}
+#albert h3{font:700 23px Georgia,serif;margin:12px 0}
+@media print{
+ body.alBook>*:not(#albert),body.alBook #albert .tools,body.alBook #albert .controls,body.alBook #albert button{display:none!important}
+ body.alBook,body.alBook #albert,body.alBook #albert .alTop{position:static!important;overflow:visible!important;width:100%;height:auto;max-height:none;background:white;color:black}
+ body.alBook #albert h2{color:black}
+ #albert article+article{break-before:page}
+ #albert img{break-inside:avoid}
+}

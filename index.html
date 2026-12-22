@@ -33,6 +33,7 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="./albert.css">
 </head>
 <body>
 
@@ -129,6 +130,7 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
     <span id="hymnTime">5:14</span>
     <audio id="hymnAud" preload="none" src="hymne.mp3"></audio>
   </div>
+  <button id="alOpen" hidden><span>✦ &nbsp; Albert</span><small>La conciergerie de l’Amara &nbsp; ›</small></button>
   <div id="homeCards" aria-live="polite"></div>
   <div id="install" hidden>
     <b>Installer l'appli sur ce téléphone</b>
@@ -185,7 +187,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.4}
     <label class="f">Notes<textarea id="p-notes" data-c="jours" data-f="notes" placeholder="Ex. récupérer les forfaits, réserver la location"></textarea></label>
   </div>
   <div id="sEvents" hidden></div>
-  <div class="acts"><button type="button" class="go" id="shPlan">Partager le plan au groupe</button><a class="wa" href="https://chat.whatsapp.com/CURsjPDWEjBDhI0NilxEl1" target="_blank" rel="noopener">Ouvrir le groupe WhatsApp</a></div>
+  <div class="acts"><button type="button" class="go" id="shPlan">Partager le plan au groupe</button></div>
   <textarea class="copyBox" id="copyPlan" readonly hidden aria-label="Texte à copier"></textarea>
   <p class="fine" id="planSrc">Enregistré sur ce téléphone. Le bouton ouvre le partage du téléphone : choisissez WhatsApp ou Messages.</p>
 </div>
@@ -327,7 +329,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.4}
     <button type="button" id="addP">Ajouter un petit adulte</button>
     <button type="button" id="addE">Ajouter un enfant</button>
     <button type="button" id="shGroupe">Partager la liste</button>
-    <a class="wa" href="https://chat.whatsapp.com/CURsjPDWEjBDhI0NilxEl1" target="_blank" rel="noopener">Ouvrir le groupe WhatsApp</a>
+    
   </div>
   <textarea class="copyBox" id="copyGroupe" readonly hidden aria-label="Texte à copier"></textarea>
 </div>
@@ -1014,5 +1016,6 @@ body.tbnoscroll #ctoast{z-index:30}
 <script src="avz-tribu.js" defer></script>
 <script src="avz-orga-data.js" defer></script>
 <script src="avz-orga.js" defer></script>
+<script defer src="./albert.js"></script>
 </body>
 </html>
