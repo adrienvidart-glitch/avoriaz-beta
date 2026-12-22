@@ -44,7 +44,7 @@
 
   const MSG = {
     NON_INSTALLE: 'La Tribu n’est pas encore installée sur le séjour (script SQL 005).',
-    NON_RELIE: 'Reliez d’abord ce téléphone à votre profil, dans l’onglet Groupe.',
+    NON_RELIE: 'Reliez d’abord ce téléphone à votre profil, dans La Tribu > Groupe.',
     HORS_LIGNE: 'Pas de réseau : réessayez une fois connecté.',
     PAS_POUR_SOI: 'Pas pour soi-même : c’est le principe.',
     VOTE_CLOS: 'Le vote de ce soir est clos.',

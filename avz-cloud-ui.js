@@ -1,7 +1,7 @@
 /* Avoriaz v10 · interface du séjour partagé
  * Branche AvzCloud (avz-cloud.js) sur l'appli v9 sans en modifier le code :
- * indicateur dans l'en-tête, carte « Séjour partagé » dans l'onglet Groupe,
- * diagnostic dans l'onglet Matin. Si avz-config.js est vide, rien ne s'affiche.
+ * indicateur dans l'en-tête, carte « Séjour partagé » dans La Tribu > Groupe,
+ * diagnostic dans Aujourd'hui > Matin. Si avz-config.js est vide, rien ne s'affiche.
  */
 (function () {
   'use strict';
@@ -26,7 +26,7 @@
     online: 'Séjour partagé : connecté, temps réel actif',
     degraded: 'Séjour partagé : connecté, temps réel interrompu',
     offline: 'Séjour partagé : hors ligne, les données affichées sont les dernières reçues',
-    error: 'Séjour partagé : erreur, voir le diagnostic dans l’onglet Matin'
+    error: 'Séjour partagé : erreur, voir le diagnostic dans Aujourd’hui > Matin'
   };
   function paintChip(s) {
     const chip = $('cloudChip');
@@ -49,7 +49,7 @@
     $('cMe').hidden = !linked;
     $('localHead').hidden = !linked;
     $('cTitle').textContent = linked ? 'Séjour partagé' : 'Rejoindre le séjour partagé';
-    $('cState').textContent = s.configured ? (TITLE[s.status] || '').replace('Séjour partagé : ', '') : 'Configuration à corriger : voir le diagnostic dans l’onglet Matin.';
+    $('cState').textContent = s.configured ? (TITLE[s.status] || '').replace('Séjour partagé : ', '') : 'Configuration à corriger : voir le diagnostic dans Aujourd’hui > Matin.';
     $('cIosWarn').hidden = !(ios && !standalone);
     if (linked) {
       const m = s.membership;
@@ -138,7 +138,7 @@
     return 'Bonjour ' + inv.participant + ', voici ton accès personnel à l’appli Avoriaz.\n'
       + '1. Ouvre ' + appUrl + '#code=' + inv.token + '\n'
       + '2. Sur iPhone : installe-la sur l’écran d’accueil (Partager, puis « Sur l’écran d’accueil ») et ouvre-la depuis l’icône.\n'
-      + '3. Onglet Groupe, saisis ce code puis « Activer mon profil » : ' + inv.pretty + '\n'
+      + '3. Onglet La Tribu, rubrique Groupe : saisis ce code puis « Activer mon profil » : ' + inv.pretty + '\n'
       + 'Le code sert une seule fois et expire le ' + fmtDate(inv.expires_at) + '. Ne le transfère à personne.';
   }
 
