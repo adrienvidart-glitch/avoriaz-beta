@@ -1,0 +1,30 @@
+#live11,#mur11{font:inherit;color:var(--ink);overflow-wrap:anywhere}
+#live11{margin-bottom:20px}
+#live11 .summit{padding:18px 20px;border-radius:20px;background:linear-gradient(115deg,#11324a,#145965);color:white;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#live11 .summit>div{flex:1 1 190px}
+#live11 h2{font-size:32px;margin:4px 0}
+#live11 small,#mur11 small{display:block;font-size:14px;line-height:1.35}
+#live11 .summit small:first-child,#mur11 .kicker{color:#ffdc91;letter-spacing:1.5px;font-weight:700;font-size:12px;text-transform:uppercase}
+#live11 button,#mur11 button{font:inherit;font-weight:600;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:13px;color:var(--ink);padding:8px 13px;cursor:pointer}
+#live11 .summit button,#mur11 .publish{background:#ffda90;color:#142e41;border:0}
+#live11 .rendez{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+#live11 .rendez button{text-align:left;padding:9px;line-height:1.25;font-size:clamp(14px,3vw,17px)}
+#live11 .rendez small{color:var(--tab);font-weight:bold;margin-bottom:4px}
+#live11 .rendez [aria-current=true],#mur11 [aria-pressed=true]{background:var(--warm);border-color:var(--tab)}
+#mur11{width:min(640px,96vw);max-height:92dvh;background:var(--bg);padding:0 16px 20px;border:0;border-radius:20px;overscroll-behavior:contain}
+#mur11::backdrop{background:#001527bc}
+#mur11 header{position:sticky;top:0;background:#11324a;color:white;padding:16px;margin:0 -16px 15px;z-index:1}
+#mur11 header button{float:right}
+#mur11 h2{font-size:28px}
+#mur11 form,#mur11 article,#mur11 .recap{background:var(--warm);border-radius:16px;padding:14px;margin:12px 0}
+#mur11 input,#mur11 textarea{width:100%;font:inherit;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+#mur11 input[type=file]{font-size:14px;margin:7px 0}
+#mur11 .row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}
+#mur11 .row>*:first-child{margin-right:auto}
+#mur11 img{display:block;max-height:48vh;max-width:100%;border-radius:12px;margin:10px auto}
+#mur11 p{white-space:pre-wrap;margin:8px 0}
+#mur11 article form{display:flex;gap:5px;padding:0;margin-bottom:0}
+#mur11 article button{padding:6px 9px;font-size:15px}
+#mur11 .reply{border-left:3px solid var(--tab);padding-left:10px}
+#mur11 button:disabled{opacity:.55}
+#mur11 [role=status]{position:sticky;bottom:0;background:var(--bg);font-weight:600}
