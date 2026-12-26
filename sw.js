@@ -1,7 +1,7 @@
 // Garde l'appli disponible sans réseau. Changer V à chaque nouvelle version des fichiers.
 // Version bêta : ses copies portent le préfixe « avoriaz-beta- » et elle ne supprime
 // QUE ses propres anciennes copies, jamais celles de la v9 servie depuis /avoriaz/.
-const V = 'avoriaz-beta-11-tribu-1';
+const V = 'avoriaz-beta-11-2-altitude';
 const SHELL = ["./tribu-live.js","./tribu-live.css",'./albert.js','./albert.css','./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './avz-config.js', './avz-cloud.js', './avz-cloud-ui.js', './avz-sync.js', './avz-sync-ui.js', './avz-tribu-data.js', './avz-tribu.js',
   './avz-orga-data.js', './avz-orga.js', './supabase-js-2.121.0.js'];

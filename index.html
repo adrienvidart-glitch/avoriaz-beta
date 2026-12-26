@@ -35,6 +35,17 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 <link rel="stylesheet" href="./albert.css">
 <link rel="stylesheet" href="./tribu-live.css">
+<style>
+#altimeter{padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:18px;background:var(--warm);color:var(--ink)}
+#altimeter .altPanel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#altimeter svg{color:var(--tab)}
+#altHeading{font:600 15px/1.3 Barlow,system-ui,sans-serif}
+#altValue{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+#altSwitch{margin-left:auto;border:0;border-radius:14px;background:#145965;color:white;padding:10px 15px;font-weight:600;min-height:44px}
+#altSwitch[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#altNote{color:var(--mute);font-size:14px;line-height:1.35;margin-top:7px}
+@media(max-width:390px){#altimeter svg{display:none}#altimeter .altPanel{gap:6px}}
+</style>
 </head>
 <body>
 
@@ -125,7 +136,15 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
   </div>
 </div>
 <div class="pad"><div class="in">
-  <div id="hymn">
+  <section id="altimeter" aria-labelledby="altHeading">
+  <div class="altPanel">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 32 17 6l8 14 4-7 9 19H2ZM11 17l5 2 3-4 5 4M18 32l7-12"/></svg>
+    <div><h3 id="altHeading">Mon altitude GPS</h3><span class="big" id="altValue">— m</span></div>
+    <button type="button" id="altSwitch" aria-pressed="false">Mesurer</button>
+  </div>
+  <div id="altNote" role="status">Mesure privée sur cet appareil, uniquement sur l’écran météo.</div>
+</section>
+<div id="hymn">
     <button type="button" id="hymnBtn" aria-label="Écouter l'hymne de la semaine"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="hymnIco" d="M8 5v14l11-7z"/></svg></button>
     <div id="hymnTxt"><b>Hymne de la semaine</b><span>Encore un hiver ensemble</span><div class="hbar"><i id="hymnBar"></i></div></div>
     <span id="hymnTime">5:14</span>
@@ -1019,5 +1038,62 @@ body.tbnoscroll #ctoast{z-index:30}
 <script src="avz-orga.js" defer></script>
 <script defer src="./albert.js"></script>
 <script defer src="./tribu-live.js"></script>
+<script>
+(()=>{
+'use strict';
+const byId=id=>document.getElementById(id);
+const button=byId('altSwitch'),value=byId('altValue'),note=byId('altNote');
+const metres=n=>Math.round(n).toLocaleString('fr-FR')+' m';
+let watch=null,version=0,timer;
+function stop(text){
+ version++;
+ clearTimeout(timer);
+ if(watch!==null)navigator.geolocation.clearWatch(watch);
+ watch=null;
+ button.setAttribute('aria-pressed','false');
+ button.textContent='Mesurer';
+ value.textContent='— m';
+ note.textContent=text;
+}
+const pause=()=>{if(watch!==null)stop('Mesure arrêtée. Appuie sur Mesurer pour reprendre.')};
+function start(){
+ if(!window.isSecureContext||!navigator.geolocation){
+ stop('Localisation indisponible. Ouvre l’application en HTTPS sur ton téléphone.');return;
+ }
+ const current=++version;
+ button.textContent='Arrêter';
+ button.setAttribute('aria-pressed','true');
+ note.textContent='Recherche du signal GPS… La mesure reste sur cet appareil.';
+ function expire(){
+ clearTimeout(timer);
+ timer=setTimeout(()=>{if(current===version)stop('Pas de mesure récente. Réessaie à l’extérieur.')},30000);
+ }
+ expire();
+ try{
+ watch=navigator.geolocation.watchPosition(pos=>{
+ if(current!==version)return;
+ const {altitude:a,altitudeAccuracy:accuracy}=pos.coords;
+ if(!Number.isFinite(a)||Date.now()-pos.timestamp>30000){
+ value.textContent='— m';
+ note.textContent='Altitude indisponible pour le moment. Essaie à ciel ouvert.';
+ return;
+ }
+ expire();
+ value.textContent=metres(a);
+ const precision=Number.isFinite(accuracy)&&accuracy>=0?'± '+metres(Math.ceil(accuracy)):'Précision inconnue';
+ const h=new Date(pos.timestamp).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ note.textContent=precision+' · '+h+' · Mesure locale, non partagée';
+ },err=>{
+ if(current!==version)return;
+ stop(err.code===1?'Accès refusé. Autorise la localisation pour Avoriaz puis réessaie.':'Signal GPS insuffisant. Réessaie à l’extérieur.');
+ },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ }catch{stop('Localisation indisponible. Vérifie les autorisations de l’application.')}
+}
+button.addEventListener('click',()=>watch===null?start():pause());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('avz-view',e=>{if(e.detail!=='meteo')pause()});
+window.addEventListener('pagehide',pause);
+})();
+</script>
 </body>
 </html>
