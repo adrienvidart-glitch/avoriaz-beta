@@ -25,3 +25,26 @@
  #albert article+article{break-before:page}
  #albert img{break-inside:avoid}
 }
+@media screen{
+#albert[open]{display:flex;flex-direction:column;height:min(690px,91dvh);overflow:hidden;box-shadow:0 20px 70px #00182544}
+#albert .alTop{padding:14px 18px}
+#albert .alTop button{background:transparent;color:white;border:0;padding:0}
+#albert #alClose,#albert #alInfo{float:right;width:44px;font:26px Georgia}
+#albert #alDate{min-height:28px;color:#dcebf0;font-size:15px;font-weight:400}
+#albert #alDay{max-width:65%}
+#albert .alBody{overflow:auto;flex:1;padding:16px;overscroll-behavior:contain}
+#albert #alHelp{font-size:14px;line-height:1.55;margin-bottom:16px}
+#albert #alText:not(:empty),#albert #alLog>div{background:#e8f1f3;color:#12354c;padding:12px 15px;border:0;border-radius:16px 16px 16px 4px;line-height:1.45;max-width:92%;width:fit-content;margin:6px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#albert #alLog .mine{margin-left:auto;background:#14576a;color:white;border-radius:16px 16px 4px}
+#albert .alFoot{padding:10px 14px max(8px,env(safe-area-inset-bottom));background:white;border-top:1px solid #dfe7ea}
+#albert .quick,#albert .compose{display:flex;gap:6px;align-items:center}
+#albert .quick button{flex:1;font-size:14px;padding:4px 2px;border-radius:22px;background:#f2f7f8}
+#albert .compose{border:1px solid #b5c8d0;border-radius:24px;padding:3px;margin-top:8px}
+#albert textarea{flex:1;min-width:0;margin:0;border:0;background:white;resize:none;line-height:22px;height:48px;padding:12px}
+#albert .compose button{border:0;border-radius:50%;width:44px;font-size:22px;padding:0}
+#albert small{font-size:12px;color:#496170}
+#albert #alDraft{font-size:14px}
+#albert #alCancel{border:none;font-size:14px}
+@media(max-height:500px){#albert[open]{height:98dvh;max-height:98dvh}#albert .alTop{padding:3px 12px}#albert .alFoot{padding:3px 10px}#albert .quick{display:none}#albert .alBody{min-height:65px}}
+}
+@media print{#alLog,#alHelp,#alText,#alVoice,#alDay{display:none!important}}
